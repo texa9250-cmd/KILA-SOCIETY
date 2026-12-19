@@ -588,7 +588,7 @@ const D = {
   total: ['Total', 'ጠቅላላ'], next: ['Next →', 'ቀጥል →'], back2: ['← Back', '← ተመለስ'], paidIt: ['I have sent it →', 'ልኬያለሁ →'],
   sendExactly: ['Send exactly', 'በትክክል ይላኩ'],
   yourName: ['Your name', 'ስምዎ'], yourPhone: ['Phone number', 'ስልክ ቁጥር'],
-  txn: ['Transaction number', 'የግብይት ቁጥር'], txnCash: ['Note for the admin (optional)', 'ለአስተዳዳሪ ማስታወሻ (አማራጭ)'],
+  txn: ['Transaction number (optional)', 'የግብይት ቁጥር (አማራጭ)'], txnCash: ['Note for the admin (optional)', 'ለአስተዳዳሪ ማስታወሻ (አማራጭ)'],
   shot: ['Photo/screenshot of your receipt', 'የደረሰኙ ፎቶ'],
   submit: ['Send receipt for admin approval', 'ደረሰኙን ለማረጋገጫ ላክ'],
   commTitle: ['Our circle this month', 'የዚህ ወር ክባችን'], commNote: ['Only approved totals are shown, never member names.', 'የጸደቁ ድምሮች ብቻ ይታያሉ፤ የአባላት ስም አይታይም።'],
@@ -1020,7 +1020,7 @@ $('#submit').onclick = async () => {
   const name = $('#mName').value.trim(), phone = $('#mPhone').value.trim(), txn = $('#txn').value.trim(), e = $('#e3');
   if (name.length < 2) { e.textContent = tr('Please write your name.', 'እባክዎ ስምዎን ይጻፉ።'); $('#mName').focus(); return; }
   if (phone.replace(/\D/g, '').length < 9) { e.textContent = tr('Please write a phone number we can reach.', 'የምናገኝዎትን ስልክ ቁጥር ይጻፉ።'); $('#mPhone').focus(); return; }
-  if (method !== 'cash' && txn.length < 4) { e.textContent = tr('Please write the transaction number from your receipt.', 'እባክዎ ከደረሰኝዎ የግብይት ቁጥሩን ይጻፉ።'); $('#txn').focus(); return; }
+  if (method !== 'cash' && txn.length > 0 && txn.length < 4) { e.textContent = tr('Please enter at least 4 characters for the transaction number, or leave it blank.', 'እባክዎ የግብይት ቁጥሩን ቢያንስ 4 ቁምፊ ያስገቡ፣ ወይም ባዶ ይተዉት።'); $('#txn').focus(); return; }
   const st = monthStatus();
   const chosen = [...sel].filter(i => !st[i]);
   if (!chosen.length) { e.textContent = tr('Choose at least one open month.', 'ቢያንስ አንድ ክፍት ወር ይምረጡ።'); step = 1; renderRing(); renderPay(); return; }

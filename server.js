@@ -1213,7 +1213,7 @@ async function handleRequest(req, res) {
         return sendJson(res, 400, { error: "Please enter your full name and a valid phone number." });
       }
       if (amount < 200) return sendJson(res, 400, { error: "First payment must be at least 200 ETB." });
-      if (method !== "cash" && txn.length < 3) return sendJson(res, 400, { error: "Please enter the transaction number from your receipt." });
+      if (method !== "cash" && txn.length > 0 && txn.length < 3) return sendJson(res, 400, { error: "Transaction number must be at least 3 characters when provided." });
       if (!m) return sendJson(res, 400, { error: "Please upload an image of your payment receipt." });
 
       const ext = m[1] === "jpeg" ? "jpg" : m[1];
@@ -1290,7 +1290,7 @@ async function handleRequest(req, res) {
           `Address: ${address || "-"}`,
           `Family Members: ${familySummary || "-"}`,
           `First Payment: ${amount} ETB via ${method.toUpperCase()}`,
-          `Transaction ID: ${txn || "Cash / Pending"}`,
+          `Transaction ID: ${txn || "Not provided"}`,
           `Rules Accepted: Yes (${now})`,
           ``,
           `Open the Admin Dashboard (http://localhost:${PORT}/admin.html) under "Members & Payments" to approve this member.`,

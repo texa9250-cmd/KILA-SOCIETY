@@ -463,7 +463,7 @@
           </select>
         </label>
       </div>
-      <label class="field"><span data-am="የግብይት መለያ (Transaction ID) *">Transaction ID / Receipt Reference *</span><input type="text" id="jTxn" maxlength="60" required placeholder="e.g. FT26350..."></label>
+      <label class="field"><span data-am="የግብይት መለያ (አማራጭ)">Transaction ID / Receipt Reference (optional)</span><input type="text" id="jTxn" maxlength="60" placeholder="e.g. FT26350..."></label>
       <label class="field">
         <span data-am="የክፍያ ደረሰኝ ፎቶ ይጫኑ *">Upload Payment Receipt Image (JPG, PNG, WEBP) *</span>
         <input type="file" id="jReceiptFile" accept="image/*" required>
@@ -636,9 +636,9 @@ $("#copyCbeBtn").onclick = () => {
 
 $("#jMethod").onchange = () => {
   const isCash = $("#jMethod").value === "cash";
-  $("#jTxn").required = !isCash;
+  $("#jTxn").required = false;
   if (isCash && !$("#jTxn").value) $("#jTxn").placeholder = tr("Optional note for cash payment", "ለጥሬ ገንዘብ አማራጭ ማስታወሻ");
-  else $("#jTxn").placeholder = "e.g. FT26350...";
+  else $("#jTxn").placeholder = tr("e.g. FT26350... (optional)", "ምሳሌ፦ FT26350... (አማራጭ)");
 };
 
 function processReceiptImage(file) {
@@ -831,6 +831,16 @@ function renderStatusView() {
   }
 }
 
+function clearSavedApplication() {
+  currentApp = null;
+  try { localStorage.removeItem("kila_join_app"); } catch {}
+  $("#statusDetails").innerHTML = "";
+  $("#statusReceiptImg").removeAttribute("src");
+  $("#statusReceiptWrap").hidden = true;
+  $("#statusActions").innerHTML = "";
+  setStep(1);
+}
+
 async function refreshStatus(manual = false) {
   if (!currentApp || (!currentApp.applicationId && !currentApp.phone)) return;
   try {
@@ -838,6 +848,10 @@ async function refreshStatus(manual = false) {
       ? "id=" + encodeURIComponent(currentApp.applicationId)
       : "phone=" + encodeURIComponent(currentApp.phone);
     const res = await fetch("/api/join/status?" + q, { cache: "no-store" });
+    if (res.status === 404) {
+      clearSavedApplication();
+      return;
+    }
     if (!res.ok) return;
     const data = await res.json();
     if (data && data.found) {
@@ -851,6 +865,8 @@ async function refreshStatus(manual = false) {
       } else if (manual) {
         toast(tr("Still pending admin review.", "ገና በአስተዳዳሪ ማረጋገጫ ላይ ነው።"));
       }
+    } else if (data && data.found === false) {
+      clearSavedApplication();
     }
   } catch {}
 }
@@ -925,8 +941,10 @@ if (menuBtn && drawer) {
 
   if (currentApp && (currentApp.applicationId || currentApp.phone)) {
     await refreshStatus(false);
-    renderStatusView();
-    setStep(3);
+    if (currentApp) {
+      renderStatusView();
+      setStep(3);
+    }
   }
 })();
 </script>

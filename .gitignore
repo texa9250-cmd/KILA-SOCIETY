@@ -6,6 +6,7 @@ kila.env.*
 # runtime data (kept on the server / persistent disk, never in Git)
 data/*
 !data/site.json
+!data/bylaws.json
 uploads/
 
 # local Windows binaries and helper scripts (not used on Render)
