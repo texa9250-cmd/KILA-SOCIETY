@@ -668,6 +668,12 @@ function writeSfuConfig(keys) {
   return cfgFile;
 }
 function startSfu() {
+  const envNames = Object.keys(process.env).filter(k => /LIVEKIT|KILA_|SFU/i.test(k)).sort();
+  console.log("[sfu-config] LIVEKIT_URL=" + (CLOUD_SFU_URL ? "set" : "missing") +
+    " LIVEKIT_API_KEY=" + (CLOUD_SFU_KEY ? "set" : "missing") +
+    " LIVEKIT_API_SECRET=" + (CLOUD_SFU_SECRET ? "set" : "missing") +
+    " KILA_HTTPS=" + (String(process.env.KILA_HTTPS || "").trim() || "missing") +
+    " | matching env names: " + (envNames.join(", ") || "none"));
   if (CLOUD_SFU_ENABLED) { console.log("Large meeting engine: LiveKit Cloud (" + CLOUD_SFU_URL + ") - local SFU not needed."); return; }
   if (SFU_DISABLED) { console.log("Large meeting engine disabled (KILA_SFU=off) - peer-to-peer calls only."); return; }
   if (!fs.existsSync(SFU_BIN)) { console.log("Large meeting engine not found at " + SFU_BIN + " - peer-to-peer calls only (small groups)."); return; }
