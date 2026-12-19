@@ -331,6 +331,50 @@
       .current-status p { text-align: start; }
     }
 
+    .certificate-panel {
+      margin-top: 1.25rem;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: clamp(1.25rem, 3vw, 2.25rem);
+      align-items: center;
+      padding: clamp(1.5rem, 4vw, 2.75rem);
+      background: var(--surface-soft);
+      border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+    .certificate-copy { display: grid; gap: 0.95rem; justify-items: start; align-content: center; }
+    .certificate-copy .highlight-badge { margin-bottom: 0; }
+    .certificate-copy h2 { margin-bottom: 0; line-height: 1.2; }
+    .certificate-copy > p { color: var(--ink-desc); font-size: 1.05rem; line-height: 1.85; max-width: 58ch; }
+    .certificate-points { list-style: none; display: grid; gap: 0.65rem; width: 100%; margin-top: 0.1rem; }
+    .certificate-points li {
+      display: grid; gap: 0.15rem; padding: 0.8rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--lime-400);
+    }
+    .certificate-points strong { font-size: 0.95rem; color: var(--ink); }
+    .certificate-points span { font-size: 0.9rem; color: var(--ink-desc); line-height: 1.65; }
+    .certificate-frame {
+      position: relative; display: block; padding: 0.65rem;
+      background: #fff; border: 1px solid var(--border);
+      box-shadow: 0 18px 42px rgba(15, 19, 31, 0.14);
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+    }
+    .certificate-frame:hover { transform: translateY(-3px); box-shadow: 0 24px 52px rgba(15, 19, 31, 0.2); }
+    .certificate-frame:focus-visible { outline: 3px solid var(--lime-500); outline-offset: 3px; }
+    .certificate-frame img {
+      display: block; width: 100%; height: auto; max-height: 620px;
+      object-fit: contain; background: #f6f5f2;
+    }
+    .certificate-zoom {
+      position: absolute; right: 1.15rem; bottom: 1.15rem;
+      padding: 0.42rem 0.78rem; border-radius: 999px;
+      background: rgba(15, 19, 31, 0.82); color: #fff;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.01em;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    :root[data-theme="dark"] .certificate-copy h2 { color: var(--lime-100); }
+
     @media (max-width: 1080px) {
       .nav-links { gap: 0.95rem; }
     }
@@ -341,6 +385,8 @@
       .hero { min-height: auto; padding-top: calc(64px + 2.5rem); padding-bottom: 2rem; }
       .hero h1 { font-size: clamp(2.35rem, 9.5vw, 4.5rem); }
       .about-grid { grid-template-columns: 1fr; }
+      .certificate-panel { grid-template-columns: 1fr; }
+      .certificate-frame img { max-height: none; }
       .story { grid-row: auto; }
       .orb { width: 105px; right: -20px; top: 18%; opacity: 0.32; }
     }
@@ -348,6 +394,7 @@
     @media (max-width: 520px) {
       .nav-utils { gap: 0.4rem; }
       .story, .values { padding: 1.4rem; }
+      .certificate-panel { padding: 1.25rem; }
       #lang, #theme { width: 50px; height: 50px; bottom: 0.9rem; }
       #lang { right: 0.9rem; font-size: 0.62rem; }
       #theme { left: 0.9rem; font-size: 1.2rem; }
@@ -440,6 +487,28 @@
         </ul>
       </section>
     </div>
+
+    <section class="container-narrow certificate-panel" id="government-verified" aria-labelledby="certTitle">
+      <div class="certificate-copy">
+        <span class="highlight-badge" data-am="በመንግስት የተረጋገጠ">Government Verified</span>
+        <h2 id="certTitle" data-am="ህጋዊ እውቅና">Legal Recognition</h2>
+        <p data-am="የገርብቾ ኪላ እና አካባቢ ቤተሰብ መረዳጃ ዕድር በሲዳማ ክልል መንግስት በህጋዊ መንገድ የተመዘገበና እውቅና ያገኘ ማህበር ነው። ይህ የምስክር ወረቀት የማህበሩን ህጋዊ ሁኔታ የሚያረጋግጥ ይፋዊ ማስረጃ ነው።">Gerbicho Kila and Surrounding Family Mutual Aid Society is officially registered and recognized by the Sidama Regional Government. This certificate confirms our legal status as a community mutual-aid organization.</p>
+        <ul class="certificate-points">
+          <li>
+            <strong data-am="ይፋዊ ምዝገባ">Official Registration</strong>
+            <span data-am="ለትርፍ ያልተቋቋመ የመረዳጃ ማህበር ሆኖ በክልሉ መንግስት ዘንድ የተመዘገበ።">Registered with the regional government as a non-profit mutual-aid community.</span>
+          </li>
+          <li>
+            <strong data-am="የማህበረሰብ እምነት">Community Trust</strong>
+            <span data-am="የተረጋገጠ ህጋዊ ሁኔታ ስላለን አባላት፣ አጋሮችና ደጋፊዎች በስራችን ሊተማመኑ ይችላሉ።">Verified status so our members, partners and supporters can trust our work.</span>
+          </li>
+        </ul>
+      </div>
+      <a class="certificate-frame" href="certificate.jpg" target="_blank" rel="noopener" aria-label="Open the official government recognition certificate in full size">
+        <img src="certificate.jpg" width="859" height="1184" loading="lazy" decoding="async" alt="Official government recognition certificate for Gerbicho Kila and Surrounding Family Mutual Aid Society">
+        <span class="certificate-zoom" data-am="ለማጉላት ይጫኑ">Click to enlarge</span>
+      </a>
+    </section>
   </main>
 
   <footer>
