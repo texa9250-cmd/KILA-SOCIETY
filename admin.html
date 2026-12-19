@@ -317,6 +317,24 @@
   .howto { background: var(--surface-soft, #f3fde3); border: 1px solid var(--border); border-radius: 16px; padding: .8rem 1.1rem; margin-bottom: 1rem; }
   .howto summary { font-weight: 700; cursor: pointer; }
   .howto ol { margin: .5rem 0 0 1.3rem; display: grid; gap: .25rem; }
+  /* Footer logo watermark */
+  footer { position: relative; isolation: isolate; }
+  footer::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(460px, 78vw);
+    height: min(460px, 78vw);
+    transform: translate(-50%, -50%);
+    background: url("logo.jpg") center / contain no-repeat;
+    opacity: 0.09;
+    pointer-events: none;
+    z-index: -1;
+    -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, #000 95%, transparent 100%);
+    mask-image: radial-gradient(circle closest-side at 50% 50%, #000 95%, transparent 100%);
+  }
+  :root[data-theme="dark"] footer::before { opacity: 0.11; }
 </style>
 </head>
 <body>
