@@ -53,6 +53,20 @@ peer-to-peer WebRTC (only ~6–8 phones — fine for testing, not for a 50-perso
 - **Uploads:** Membership payment receipts and gallery images are saved under `uploads/`
   (`$KILA_DATA_DIR/uploads` when using a disk).
 
+## 4b. Changing the admin username / password
+
+Sign in to `admin.html` and open the **9. Account** tab:
+
+- Enter the current password, then change the admin username, the password, or both.
+- The new username and a salted hash of the new password are stored in
+  `data/admin.json` (or `$KILA_DATA_DIR/admin.json` when using a disk). That file is never served
+  publicly and is excluded from Git.
+- Changing the credentials signs out every other admin session and keeps the current browser
+  signed in with a fresh token.
+- `KILA_ADMIN_USER` / `KILA_ADMIN_PASS` are the initial credentials used until the first change.
+  On Render **without** a persistent disk, `admin.json` is lost on restart/redeploy and the env
+  values apply again — attach a disk (and set `KILA_DATA_DIR`) or update the env values too.
+
 ## 5. Pages
 
 - Meeting: `https://<your-service>.onrender.com/community.html`

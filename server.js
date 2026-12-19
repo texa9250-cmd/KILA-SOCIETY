@@ -35,6 +35,7 @@ const FILES = {
 };
 
 const PROTECTED_STATIC = new Set([
+  "/data/admin.json",
   "/data/gmail.json",
   "/data/messages.json",
   "/data/payments.json",
@@ -51,6 +52,10 @@ if (["admin1234", "CHANGE-ME-NOW"].includes(ADMIN_PASS) || ADMIN_PASS.length < 8
   console.error("\nSTOP: set a strong admin password (8+ characters) in kila.env: KILA_ADMIN_PASS=...\n");
   process.exit(1);
 }
+// Admin username/password can be changed from the dashboard; saved (hashed) in data/admin.json.
+const ADMIN_FILE = path.join(DATA_DIR, "admin.json");
+const WEAK_ADMIN_PASSES = ["admin1234", "CHANGE-ME-NOW"];
+const ADMIN_USER_RE = /^[A-Za-z0-9._-]{3,30}$/;
 const adminFails = new Map();
 const roomAllowed = (room, actor) => room !== "committee" || Boolean(actor && actor.isAdmin);
 const COMMITTEE_ONLY = { error: "The committee room is for signed-in admins only." };
@@ -89,6 +94,39 @@ function verifyPassword(pw, stored) {
   } catch {
     return false;
   }
+}
+
+/* Saved admin account (created when the admin changes username/password in the dashboard).
+   Until then the KILA_ADMIN_USER / KILA_ADMIN_PASS environment values are used. */
+function readAdminRecord() {
+  try {
+    const rec = JSON.parse(fs.readFileSync(ADMIN_FILE, "utf8"));
+    if (rec && typeof rec === "object" && typeof rec.username === "string" && ADMIN_USER_RE.test(rec.username) &&
+        typeof rec.passwordHash === "string" && rec.passwordHash.includes(":")) return rec;
+  } catch {}
+  return null;
+}
+function adminUsername() {
+  const rec = readAdminRecord();
+  return rec ? rec.username : ADMIN_USER;
+}
+function verifyAdminPassword(pw) {
+  const rec = readAdminRecord();
+  if (rec) return verifyPassword(String(pw || ""), rec.passwordHash);
+  const a = crypto.createHash("sha256").update(String(pw || "")).digest();
+  const b = crypto.createHash("sha256").update(ADMIN_PASS).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+function verifyAdminCredentials(username, password) {
+  const rec = readAdminRecord();
+  const name = String(username || "").trim();
+  const expected = rec ? rec.username : ADMIN_USER;
+  // Compare usernames case-insensitively (and hash both sides so timing does not leak length).
+  const ua = crypto.createHash("sha256").update(name.toLowerCase()).digest();
+  const ub = crypto.createHash("sha256").update(String(expected).toLowerCase()).digest();
+  const userOk = crypto.timingSafeEqual(ua, ub);
+  const passOk = verifyAdminPassword(password);
+  return userOk && passOk;
 }
 
 function getMemberToken(req) {
@@ -795,14 +833,15 @@ async function handleRequest(req, res) {
       const p = String(b.password || "");
       const fk = req.socket.remoteAddress, ff = adminFails.get(fk);
       if (ff && ff.n >= 5 && Date.now() - ff.t < 15 * 60 * 1000) return sendJson(res, 429, { error: "Too many attempts. Try again in 15 minutes." });
-      if (u !== ADMIN_USER || p !== ADMIN_PASS) {
+      if (!verifyAdminCredentials(u, p)) {
         adminFails.set(fk, { n: (ff && Date.now() - ff.t < 15 * 60 * 1000 ? ff.n : 0) + 1, t: Date.now() });
         return sendJson(res, 401, { error: "Invalid username or password" });
       }
       adminFails.delete(fk);
+      const adminName = adminUsername();
       const token = crypto.randomBytes(24).toString("hex");
-      sessions.set(token, { username: u, expiresAt: Date.now() + SESSION_TTL_MS });
-      return sendJson(res, 200, { token, username: u });
+      sessions.set(token, { username: adminName, expiresAt: Date.now() + SESSION_TTL_MS });
+      return sendJson(res, 200, { token, username: adminName });
     } catch (err) {
       return sendJson(res, 400, { error: err.message });
     }
@@ -832,7 +871,7 @@ async function handleRequest(req, res) {
     return sendJson(res, 200, { ok: true });
   }
   if (name === "/api/admin/me" && req.method === "GET") {
-    if (isAdmin(req)) return sendJson(res, 200, { authenticated: true, username: ADMIN_USER, role: "admin", roles: ROLES });
+    if (isAdmin(req)) return sendJson(res, 200, { authenticated: true, username: adminUsername(), role: "admin", roles: ROLES });
     const st = staffOf(req);
     if (!st) return sendJson(res, 401, { error: "Unauthorized" });
     return sendJson(res, 200, { authenticated: true, username: st.username, name: st.name, role: "staff", roles: st.roles });
@@ -1511,6 +1550,43 @@ async function handleRequest(req, res) {
   if (name.startsWith("/api/admin/")) {
     if (!isAdmin(req) && !(name === "/api/admin/members" && can(req, "members"))) return sendJson(res, 401, { error: "Unauthorized" });
 
+    // Admin username & password change (admin only)
+    if (name === "/api/admin/credentials" && req.method === "POST") {
+      try {
+        const b = await readBody(req, 16 * 1024);
+        const fk = "cred|" + req.socket.remoteAddress, ff = adminFails.get(fk);
+        if (ff && ff.n >= 5 && Date.now() - ff.t < 15 * 60 * 1000) return sendJson(res, 429, { error: "Too many attempts. Try again in 15 minutes." });
+        // 403 (not 401) so a wrong current password does not trigger the dashboard's session-expired logout.
+        if (!verifyAdminPassword(b.currentPassword)) {
+          adminFails.set(fk, { n: (ff && Date.now() - ff.t < 15 * 60 * 1000 ? ff.n : 0) + 1, t: Date.now() });
+          return sendJson(res, 403, { error: "Current password is incorrect." });
+        }
+        const oldName = adminUsername();
+        const newUsername = b.username === undefined ? oldName : String(b.username || "").trim();
+        if (!ADMIN_USER_RE.test(newUsername)) return sendJson(res, 400, { error: "Username: 3-30 letters, numbers, dot, dash or underscore." });
+        const newPassword = String(b.newPassword || "");
+        if (newPassword && (newPassword.length < 8 || WEAK_ADMIN_PASSES.includes(newPassword))) {
+          return sendJson(res, 400, { error: "New password must be 8+ characters and not a default/weak password." });
+        }
+        const usernameChanged = newUsername.toLowerCase() !== oldName.toLowerCase();
+        if (!usernameChanged && !newPassword) return sendJson(res, 400, { error: "Enter a new username or a new password." });
+        if (usernameChanged && readStaff().some(x => String(x.username || "").toLowerCase() === newUsername.toLowerCase())) {
+          return sendJson(res, 409, { error: "That username is already used by a staff account." });
+        }
+        const rec = readAdminRecord();
+        const passwordHash = newPassword ? hashPassword(newPassword) : (rec ? rec.passwordHash : hashPassword(ADMIN_PASS));
+        writeJson(ADMIN_FILE, { username: newUsername, passwordHash, updatedAt: new Date().toISOString() });
+        adminFails.delete(fk);
+        // Sign out every other admin session, then keep this browser signed in with a fresh token.
+        sessions.clear();
+        const newToken = crypto.randomBytes(24).toString("hex");
+        sessions.set(newToken, { username: newUsername, expiresAt: Date.now() + SESSION_TTL_MS });
+        return sendJson(res, 200, { ok: true, token: newToken, username: newUsername });
+      } catch (err) {
+        return sendJson(res, 400, { error: err.message });
+      }
+    }
+
     // Staff accounts (admin only)
     if (name === "/api/admin/staff") {
       const list = () => readStaff().map(({ passwordHash, ...x }) => x);
@@ -1519,7 +1595,7 @@ async function handleRequest(req, res) {
         if (req.method === "POST") {
           const b = await readBody(req, 16 * 1024), staff = readStaff();
           const username = String(b.username || "").trim().toLowerCase(), nm = String(b.name || "").trim().slice(0, 60), roles = cleanRoles(b.roles);
-          if (!/^[a-z0-9._-]{3,30}$/.test(username) || username === ADMIN_USER.toLowerCase()) return sendJson(res, 400, { error: "Username: 3-30 letters or numbers, and not the admin name." });
+          if (!/^[a-z0-9._-]{3,30}$/.test(username) || username === adminUsername().toLowerCase()) return sendJson(res, 400, { error: "Username: 3-30 letters or numbers, and not the admin name." });
           if (nm.length < 2 || String(b.password || "").length < 8 || !roles.length) return sendJson(res, 400, { error: "Give a name, a role, and a password of 8+ characters." });
           if (staff.some(x => x.username === username)) return sendJson(res, 409, { error: "This username is already used." });
           staff.push({ id: "stf-" + Date.now() + "-" + crypto.randomBytes(2).toString("hex"), name: nm, username, roles, active: true, passwordHash: hashPassword(b.password), createdAt: new Date().toISOString() });
@@ -1572,7 +1648,7 @@ async function handleRequest(req, res) {
           category,
           date: date || "2019 E.C.",
           image: "uploads/" + filename,
-          uploadedBy: ADMIN_USER
+          uploadedBy: adminUsername()
         };
         list.unshift(item);
         writeJson(FILES.memories, list);
@@ -1967,7 +2043,7 @@ async function handleRequest(req, res) {
           eventDate: String(b.eventDate || "").trim().slice(0, 60) || "2019 E.C.",
           location: String(b.location || "").trim().slice(0, 100),
           locationAm: String(b.locationAm || "").trim().slice(0, 100),
-          postedBy: ADMIN_USER,
+          postedBy: adminUsername(),
           createdAt: new Date().toISOString()
         };
         const list = readJson(FILES.announcements, []);

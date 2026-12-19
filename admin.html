@@ -397,6 +397,7 @@
       <button type="button" class="tab-btn" data-tab="inbox" data-am="6. ጥሪዎች እና Gmail">6. Calls & Gmail</button>
       <button type="button" class="tab-btn" data-tab="announcements" data-am="7. ማስታወቂያዎች">7. Announcements</button>
       <button type="button" class="tab-btn" data-tab="staff" data-am="8. ሠራተኞች">8. Staff</button>
+      <button type="button" class="tab-btn" data-tab="account" data-am="9. መለያ">9. Account</button>
     </nav>
 
     <!-- TAB 1: MEMORIES -->
@@ -527,7 +528,7 @@
         <form id="staffForm">
           <div class="row2">
             <label class="field"><span data-am="ሙሉ ስም">Full name</span><input type="text" id="stName" required minlength="2"></label>
-            <label class="field"><span data-am="የተጠቃሚ ስም">Username</span><input type="text" id="stUser" required pattern="[A-Za-z0-9._-]{3,30}" autocomplete="off"></label>
+            <label class="field"><span data-am="የተጠቃሚ ስም">Username</span><input type="text" id="stUser" required pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="off"></label>
           </div>
           <label class="field"><span data-am="የይለፍ ቃል (8+ ቁምፊ)">Password (8+ characters)</span><input type="password" id="stPass" required minlength="8" autocomplete="new-password"></label>
           <label class="check-row"><input type="checkbox" class="stRole" value="payments"> <span data-am="ክፍያዎችን መቆጣጠር (ማጽደቅ ወይም አለመቀበል)">Control payments (approve or reject)</span></label>
@@ -539,6 +540,29 @@
       <div class="panel">
         <h2 data-am="የሠራተኞች መለያዎች">Staff Accounts</h2>
         <div id="staffList" class="stack"></div>
+      </div>
+    </div>
+
+    <!-- TAB: ADMIN ACCOUNT -->
+    <div id="tab-account" class="tab-panel grid-2" hidden>
+      <form class="panel" id="accountForm">
+        <h2 data-am="የአስተዳዳሪ መለያ">Admin Account</h2>
+        <p class="panel-sub" data-am="የመግቢያ የተጠቃሚ ስምዎን እና/ወይም የይለፍ ቃልዎን ይቀይሩ። ለማረጋገጥ የአሁኑን የይለፍ ቃል ያስገቡ።">Change your sign-in username and/or password. Enter your current password to confirm.</p>
+        <label class="field"><span data-am="የአሁኑ የይለፍ ቃል">Current password</span><input type="password" id="accCurrent" required autocomplete="current-password"></label>
+        <label class="field"><span data-am="የአስተዳዳሪ የተጠቃሚ ስም (3-30 ቁምፊ)">Admin username (3-30 letters/numbers)</span><input type="text" id="accUser" required pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="username" title="3-30 letters, numbers, dot, dash or underscore"></label>
+        <div class="row2">
+          <label class="field"><span data-am="አዲስ የይለፍ ቃል (8+ ቁምፊ)">New password (8+ characters)</span><input type="password" id="accPass" minlength="8" autocomplete="new-password" placeholder="Leave blank to keep current"></label>
+          <label class="field"><span data-am="አዲስ የይለፍ ቃል ያረጋግጡ">Confirm new password</span><input type="password" id="accPass2" minlength="8" autocomplete="new-password" placeholder="Repeat new password"></label>
+        </div>
+        <p class="panel-sub" style="margin:.15rem 0 .6rem" data-am="የይለፍ ቃልዎን ለመጠበቅ የይለፍ ቃል ሳጥኖቹን ባዶ ይተዉ።">Leave the password fields blank to keep your current password.</p>
+        <p class="err" id="accErr"></p>
+        <button type="submit" class="btn" id="accBtn" data-am="የመለያ ለውጦችን አስቀምጥ">Save Account Changes</button>
+      </form>
+      <div class="panel">
+        <h2 data-am="የመለያ ደህንነት">Account Security</h2>
+        <p class="panel-sub"><span data-am="አሁን የገቡት እንደ">Signed in as</span> <strong id="accWho"></strong></p>
+        <p class="panel-sub" data-am="ካስቀመጡ በኋላ ሌሎች የአስተዳዳሪ ክፍለ ጊዜዎች ይወገዳሉ። በሚቀጥለው ጊዜ በአዲሱ የተጠቃሚ ስምና የይለፍ ቃል ይግቡ።">After saving, all other admin sessions are signed out. Use the new username and password the next time you sign in.</p>
+        <p class="panel-sub" data-am="ቋሚ ዲስክ በሌለው አስተናጋጅ (ለምሳሌ ነጻ የ Render እቅድ) አገልግሎቱ ሲጀመር ለውጦች ሊመለሱ ይችላሉ። አስፈለገ በአስተናጋጁ የአካባቢ ተለዋዋጮች ተመሳሳይ እሴቶችን ያስገቡ።">On hosts without a persistent disk (e.g. Render free tier), changes can reset when the service restarts. If needed, set the same values in the host's environment variables.</p>
       </div>
     </div>
 
@@ -738,6 +762,12 @@ $("#langBtn").onclick = () => { lang = lang === "am" ? "en" : "am"; lsSet("lang"
 $("#themeBtn").onclick = () => { theme = theme === "dark" ? "light" : "dark"; lsSet("theme", theme); applyPrefs(); };
 $("#back-btn").onclick = () => window.history.back();
 applyPrefs();
+const rememberedAdminUser = lsGet("kila_admin_user");
+if (rememberedAdminUser) $("#loginUser").value = rememberedAdminUser;
+function syncAccountForm(username) {
+  const who = $("#accWho"); if (who) who.textContent = username || "";
+  const user = $("#accUser"); if (user && username) user.value = username;
+}
 
 function toast(msg) {
   const el = $("#toast");
@@ -780,6 +810,9 @@ function signOut(callApi = true) {
   if (callApi && token) fetch("/api/admin/logout", { method: "POST", headers: { Authorization: "Bearer " + token } }).catch(() => {});
   token = "";
   ssSet("kila_admin_token", "");
+  ["#accCurrent", "#accPass", "#accPass2"].forEach(s => { const el = $(s); if (el) el.value = ""; });
+  const accErr = $("#accErr"); if (accErr) accErr.textContent = "";
+  const remembered = lsGet("kila_admin_user"); if (remembered) $("#loginUser").value = remembered;
   setAuthState(false);
 }
 $("#logoutBtn").onclick = () => signOut(true);
@@ -805,6 +838,7 @@ $("#loginForm").onsubmit = async (e) => {
     try {
       res = await api("/api/admin/login", { method: "POST", body: { username, password } });
       res.role = "admin"; res.roles = ["payments", "members"];
+      lsSet("kila_admin_user", res.username || username);
     } catch (e1) {
       if (!/Invalid username/.test(e1.message)) throw e1;
       res = await api("/api/staff/login", { method: "POST", body: { username, password } });
@@ -1511,6 +1545,7 @@ $("#annForm").onsubmit = async (e) => {
 let myRoles = ["payments", "members"], isAdminRole = true;
 function applyRoles(me) {
   isAdminRole = me.role !== "staff"; myRoles = me.roles || [];
+  if (isAdminRole) syncAccountForm(me.username);
   const ok = t => isAdminRole || myRoles.includes(t);
   document.querySelectorAll(".tab-btn").forEach(b => { b.hidden = !(["members", "payments"].includes(b.dataset.tab) ? ok(b.dataset.tab) : isAdminRole); });
   const first = [...document.querySelectorAll(".tab-btn")].find(b => !b.hidden);
@@ -1524,7 +1559,8 @@ const HOWTO = {
   meeting: [["Set the meeting to Live when it starts.", "ስብሰባ ሲጀምር 'ቀጥታ' ያድርጉ።"], ["Lock chat if you need quiet.", "ጸጥታ ከፈለጉ ውይይቱን ይቆልፉ።"], ["Only admins can join the committee meeting.", "የኮሚቴ ስብሰባ የሚገቡት አስተዳዳሪዎች ብቻ ናቸው።"]],
   inbox: [["Messages from the contact form appear here.", "ከእውቂያ ገጽ የመጡ መልዕክቶች እዚህ ይታያሉ።"], ["Mark them done after you answer.", "ከመለሱ በኋላ እንደተጠናቀቀ ምልክት ያድርጉ።"], ["Gmail setup is optional.", "Gmail ማዋቀር አማራጭ ነው።"]],
   announcements: [["Write a title and message.", "ርዕስና መልዕክት ይጻፉ።"], ["Press Post.", "'ለጥፍ' ይጫኑ።"], ["It appears on the website for all members.", "ለሁሉም አባላት በድረ-ገጹ ላይ ይታያል።"]],
-  staff: [["Enter a name, username and password (8+ characters).", "ስም፣ የተጠቃሚ ስም እና የይለፍ ቃል (8+ ቁምፊ) ያስገቡ።"], ["Tick what they may do: payments, members, or both.", "የሚችሉትን ይምረጡ፦ ክፍያ፣ አባላት ወይም ሁለቱንም።"], ["Staff sign in on this same page and see only their own tabs.", "ሠራተኞች በዚሁ ገጽ ይገባሉ፤ የራሳቸውን ክፍል ብቻ ያያሉ።"], ["To stop access, press Disable or Remove.", "መዳረሻ ለማቆም 'አሰናክል' ወይም 'አስወግድ' ይጫኑ።"]]
+  staff: [["Enter a name, username and password (8+ characters).", "ስም፣ የተጠቃሚ ስም እና የይለፍ ቃል (8+ ቁምፊ) ያስገቡ።"], ["Tick what they may do: payments, members, or both.", "የሚችሉትን ይምረጡ፦ ክፍያ፣ አባላት ወይም ሁለቱንም።"], ["Staff sign in on this same page and see only their own tabs.", "ሠራተኞች በዚሁ ገጽ ይገባሉ፤ የራሳቸውን ክፍል ብቻ ያያሉ።"], ["To stop access, press Disable or Remove.", "መዳረሻ ለማቆም 'አሰናክል' ወይም 'አስወግድ' ይጫኑ።"]],
+  account: [["Enter your current password first.", "መጀመሪያ የአሁኑን የይለፍ ቃል ያስገቡ።"], ["Change the admin username, the password, or both.", "የአስተዳዳሪውን የተጠቃሚ ስም፣ የይለፍ ቃል ወይም ሁለቱንም ይቀይሩ።"], ["Press Save. Other admin sessions are signed out.", "'አስቀምጥ' ይጫኑ። ሌሎች የአስተዳዳሪ ክፍለ ጊዜዎች ይወገዳሉ።"], ["Sign in next time with the new details.", "በሚቀጥለው ጊዜ በአዲሱ መረጃ ይግቡ።"]]
 };
 function showHowto() {
   $("#howtoTitle").textContent = tr("How this section works", "ይህ ክፍል እንዴት ይሠራል");
@@ -1567,6 +1603,33 @@ $("#staffForm").onsubmit = async (e) => {
     const d = await api("/api/admin/staff", { method: "POST", body: { name: $("#stName").value.trim(), username: $("#stUser").value.trim(), password: $("#stPass").value, roles } });
     state.staff = d.staff || []; renderStaff(); $("#staffForm").reset(); toast(tr("Staff account added", "የሠራተኛ መለያ ተጨምሯል"));
   } catch (err) { $("#stErr").textContent = err.message; }
+};
+
+/* Admin account: change username and/or password */
+$("#accountForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const errEl = $("#accErr"); errEl.textContent = "";
+  const currentPassword = $("#accCurrent").value;
+  const username = $("#accUser").value.trim();
+  const newPassword = $("#accPass").value;
+  const confirmPass = $("#accPass2").value;
+  if (!currentPassword) { errEl.textContent = tr("Enter your current password.", "የአሁኑን የይለፍ ቃል ያስገቡ።"); return; }
+  if (newPassword && newPassword !== confirmPass) { errEl.textContent = tr("The new passwords do not match.", "አዲሶቹ የይለፍ ቃሎች አይመሳሰሉም።"); return; }
+  const btn = $("#accBtn");
+  btn.disabled = true;
+  try {
+    const d = await api("/api/admin/credentials", { method: "POST", body: { currentPassword, username, newPassword } });
+    token = d.token;
+    ssSet("kila_admin_token", token);
+    lsSet("kila_admin_user", d.username);
+    syncAccountForm(d.username);
+    $("#accCurrent").value = ""; $("#accPass").value = ""; $("#accPass2").value = "";
+    toast(tr("Account updated. Use your new details next time you sign in.", "መለያ ተዘምኗል። በሚቀጥለው ጊዜ በአዲሱ መረጃ ይግቡ።"));
+  } catch (err) {
+    errEl.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
 };
 showHowto();
 
