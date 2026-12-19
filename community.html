@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meeting & Chat | Kila Society</title>
+<meta name="description" content="Google Meet style video conferencing, voice calls, screen sharing, and live member chat for Kila Society.">
+<link rel="icon" href="logo.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="password-toggle.css" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #e7fbc3; --surface-soft: #f3fde3; --surface-faint: #f9fef1;
+    --ink: #0f131f; --ink-desc: #2e3857; --ink-muted: #5f6368;
+    --border: rgba(15,19,31,.14);
+    --header-frosted: rgba(255,255,255,.9);
+    --lime-50:#f9fef1; --lime-200:#e7fbc3; --lime-400:#bde37a; --lime-500:#c4ee78;
+    /* Google Meet Stage Tokens */
+    --meet-bg: #202124;
+    --meet-tile: #3c4043;
+    --meet-tile-border: rgba(255,255,255,.08);
+    --meet-blue: #8ab4f8;
+    --meet-blue-ink: #1a73e8;
+    --meet-red: #ea4335;
+    --meet-red-hover: #d93025;
+    --meet-green: #34a853;
+    --meet-amber: #fbbc04;
+    --gutter: clamp(1rem, 3vw, 2.2rem);
+    --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:#121316; --surface:#1c2218; --surface-soft:#1d2419; --surface-faint:#181b17;
+    --ink:#f1f3f4; --ink-desc:#bdc1c6; --ink-muted:#9aa0a6;
+    --border: rgba(255,255,255,.14);
+    --header-frosted: rgba(18,19,22,.9);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    font-family: "DM Sans","Noto Sans Ethiopic",system-ui,sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5; overflow-x: clip;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  :lang(am) body, :lang(am) h1, :lang(am) h2, :lang(am) h3 { font-family: "Noto Sans Ethiopic","DM Sans",sans-serif; letter-spacing: 0 !important; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  a, label { touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--meet-blue-ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(1260px, 100%); padding-inline: var(--gutter); margin-inline: auto; }
+
+  /* Header (shown in Auth & Pre-Join Lobby; hidden inside Active Fullscreen Meet Stage) */
+  header.site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--header-frosted); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+  }
+  nav.top-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1rem; }
+  .brand { display: inline-flex; align-items: center; gap: .6rem; font-family: "Outfit","Noto Sans Ethiopic",sans-serif; font-weight: 800; font-size: 1.05rem; letter-spacing: .03em; text-transform: uppercase; }
+  :lang(am) .brand { text-transform: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+  .nav-links { display: flex; align-items: center; gap: 1rem; font-size: .88rem; font-weight: 500; color: var(--ink-desc); }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+  .nav-utils { display: flex; align-items: center; gap: .5rem; }
+  .pill-btn { padding: .38rem .85rem; border-radius: 99px; border: 1px solid var(--border); background: transparent; font-size: .8rem; font-weight: 600; }
+  .pill-btn:hover { background: var(--surface-soft); }
+  .nav-join { display: inline-flex; align-items: center; gap: .3rem; padding: .42rem .9rem; border-radius: 99px; background: var(--lime-500); color: #0f131f; font-size: .84rem; font-weight: 700; }
+  .menu-btn { display: none; width: 38px; height: 38px; border-radius: 99px; border: 1px solid var(--border); background: transparent; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+  .menu-btn span { width: 16px; height: 1.5px; background: var(--ink); }
+  .mobile-drawer { position: fixed; inset: 64px 0 0 0; z-index: 39; background: var(--bg); padding: 1.5rem var(--gutter); display: flex; flex-direction: column; justify-content: space-between; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .mobile-drawer.open { opacity: 1; pointer-events: auto; }
+  .mobile-drawer-links { display: grid; gap: .35rem; }
+  .mobile-drawer-links a { font-family: "Outfit","Noto Sans Ethiopic",sans-serif; font-size: 1.4rem; font-weight: 700; padding: .55rem 0; border-bottom: 1px solid var(--border); }
+
+  /* Buttons & Auth */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    padding: .75rem 1.45rem; border-radius: 999px; border: 1px solid transparent;
+    background: var(--meet-blue-ink); color: #fff; font-weight: 600; font-size: .92rem;
+    transition: transform .2s var(--ease-spring), box-shadow .2s, background-color .2s;
+  }
+  .btn:hover:not(:disabled) { background: #1558b0; box-shadow: 0 4px 14px rgba(26,115,232,.32); }
+  .btn.lime { background: var(--lime-500); color: #0f131f; font-weight: 700; }
+  .btn.lime:hover:not(:disabled) { background: var(--lime-400); box-shadow: 0 6px 18px rgba(120,160,50,.28); }
+  .btn.ghost { background: transparent; border-color: var(--border); color: var(--ink); }
+  .btn.ghost:hover:not(:disabled) { background: var(--surface-soft); box-shadow: none; }
+  .btn.small { padding: .42rem .92rem; font-size: .82rem; }
+  .btn:disabled { opacity: .48; cursor: not-allowed; }
+
+  .card {
+    background: var(--surface-faint); border: 1px solid var(--border);
+    border-radius: 24px; padding: clamp(1.25rem, 3vw, 2rem);
+  }
+  :root[data-theme="dark"] .card { background: var(--surface); }
+  .auth-wrap { max-width: 470px; margin: 3.5rem auto 2rem; }
+  .auth-tabs { display: inline-flex; gap: .3rem; padding: .28rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 1.15rem; }
+  .auth-tab { border: 0; background: transparent; padding: .44rem 1rem; border-radius: 99px; font-weight: 700; font-size: .85rem; color: var(--ink-desc); }
+  .auth-tab.active { background: var(--ink); color: var(--bg); }
+  .field { display: block; margin-bottom: .85rem; }
+  .field > span { display: block; font-weight: 700; font-size: .84rem; margin-bottom: .25rem; color: var(--ink-desc); }
+  .field input { width: 100%; padding: .68rem .9rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); }
+  .err { color: var(--meet-red); font-weight: 600; min-height: 1.3em; margin: .3rem 0; font-size: .86rem; }
+
+  /* ==================== GOOGLE MEET PRE-JOIN LOBBY ==================== */
+  .lobby-shell { padding: clamp(1.5rem, 3.5vw, 3rem) 0 3rem; }
+  .warn-banner {
+    margin-bottom: 1rem; padding: .8rem 1rem; border-radius: 14px;
+    background: #fef7e0; color: #7a4b00; border: 1px solid #f9c74f;
+    font-size: .88rem; line-height: 1.45;
+  }
+  :root[data-theme="dark"] .warn-banner { background: #3a2f12; color: #fde293; border-color: #6b531a; }
+  .warn-banner a { font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
+  .lobby-topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem;
+    margin-bottom: 1.5rem;
+  }
+  .user-pill {
+    display: inline-flex; align-items: center; gap: .55rem; flex-wrap: wrap;
+    padding: .35rem .45rem .35rem .85rem; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--surface-soft); font-size: .85rem;
+  }
+  .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--meet-green); }
+
+  .lobby-grid {
+    display: grid; grid-template-columns: 1.25fr 0.9fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center;
+  }
+  .preview-stage {
+    position: relative; aspect-ratio: 16 / 10; border-radius: 20px; overflow: hidden;
+    background: var(--meet-bg); color: #fff; box-shadow: 0 18px 46px rgba(0,0,0,.22);
+    display: grid; place-items: center;
+  }
+  .preview-stage video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+  .preview-avatar {
+    width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+    background: #1a73e8; color: #fff; font-family: "Outfit",sans-serif; font-size: 2.4rem; font-weight: 700;
+  }
+  .preview-top {
+    position: absolute; top: .85rem; left: 1rem; right: 1rem;
+    display: flex; justify-content: space-between; align-items: center; gap: .5rem; pointer-events: none;
+  }
+  .preview-name {
+    background: rgba(32,33,36,.68); backdrop-filter: blur(6px);
+    padding: .25rem .75rem; border-radius: 99px; font-size: .82rem; font-weight: 600;
+  }
+  .preview-controls {
+    position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    display: flex; gap: .85rem; align-items: center;
+  }
+  .circle-ctl {
+    width: 50px; height: 50px; border-radius: 50%; border: 1px solid rgba(255,255,255,.32);
+    background: rgba(32,33,36,.72); backdrop-filter: blur(8px); color: #fff;
+    display: grid; place-items: center; font-size: 1.15rem; transition: background-color .18s, border-color .18s, transform .18s;
+  }
+  .circle-ctl:hover { background: rgba(60,64,67,.9); transform: scale(1.05); }
+  .circle-ctl.off { background: var(--meet-red); border-color: var(--meet-red); }
+  .mic-meter {
+    position: absolute; bottom: 1.15rem; left: 1rem;
+    display: flex; align-items: flex-end; gap: 3px; height: 18px;
+    background: rgba(26,115,232,.9); padding: 4px 7px; border-radius: 99px;
+  }
+  .mic-meter span { width: 3px; border-radius: 2px; background: #fff; height: 4px; transition: height .08s; }
+
+  .lobby-right { display: grid; gap: 1rem; }
+  .lobby-right h1 { font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif; font-size: clamp(1.75rem, 3.2vw, 2.35rem); font-weight: 700; line-height: 1.15; }
+  .room-chooser { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .room-choice {
+    text-align: left; padding: .8rem .9rem; border-radius: 14px;
+    border: 1.5px solid var(--border); background: var(--surface-faint);
+    transition: border-color .2s, background-color .2s;
+  }
+  :root[data-theme="dark"] .room-choice { background: var(--surface); }
+  .room-choice.active { border-color: var(--meet-blue-ink); background: color-mix(in srgb, var(--meet-blue-ink) 8%, var(--bg)); }
+  .room-choice strong { display: block; font-size: .92rem; }
+  .room-choice small { display: block; font-size: .75rem; color: var(--ink-muted); margin-top: .15rem; }
+  .lobby-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-top: .25rem; }
+  .lobby-peers { font-size: .88rem; color: var(--ink-desc); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .mini-ava-row { display: inline-flex; }
+  .mini-ava {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--meet-blue-ink); color: #fff; font-size: .75rem; font-weight: 700;
+    border: 2px solid var(--bg); margin-left: -6px;
+  }
+  .mini-ava:first-child { margin-left: 0; }
+
+  /* ==================== ACTIVE GOOGLE MEET THEATER ==================== */
+  .meet-theater {
+    position: fixed; inset: 0; z-index: 60;
+    height: 100vh; height: 100dvh;
+    background: var(--meet-bg); color: #e8eaed;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .meet-body {
+    flex: 1; min-height: 0; display: flex; gap: .85rem; padding: .85rem .85rem 0; position: relative;
+  }
+  .meet-stage {
+    flex: 1; min-width: 0; min-height: 0; position: relative;
+    display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
+  }
+  .meet-top-strip {
+    position: absolute; top: .65rem; left: .75rem; right: .75rem; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center; gap: .5rem; pointer-events: none;
+  }
+  .meet-pill-tag {
+    pointer-events: auto; display: inline-flex; align-items: center; gap: .45rem;
+    background: rgba(32,33,36,.74); backdrop-filter: blur(8px); color: #e8eaed;
+    padding: .28rem .75rem; border-radius: 99px; font-size: .78rem; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.1);
+  }
+  .meet-pill-tag img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+
+  /* Dynamic Google Meet Grid */
+  .tiles-wrap {
+    flex: 1; min-height: 0; min-width: 0; display: grid; gap: .7rem; align-content: center;
+    padding: .25rem;
+  }
+  .tiles-wrap.count-1 { grid-template-columns: minmax(0, 820px); justify-content: center; }
+  .tiles-wrap.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles-wrap.count-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles-wrap.count-many { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+  .tiles-wrap.spotlight-mode {
+    grid-template-columns: 1fr 240px; grid-auto-rows: minmax(120px, 1fr); align-content: stretch;
+  }
+  .tiles-wrap.spotlight-mode .tile.is-pinned { grid-row: 1 / span 6; grid-column: 1; height: 100%; aspect-ratio: auto; }
+
+  .tile {
+    position: relative; background: var(--meet-tile); border-radius: 14px; overflow: hidden;
+    border: 2.5px solid transparent; display: grid; place-items: center;
+    aspect-ratio: 16 / 10; max-height: 100%; width: 100%; min-width: 0; min-height: 0;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .tiles-wrap.count-1 .tile { aspect-ratio: 16 / 9; max-height: calc(100dvh - 140px); }
+  .tile.speaking { border-color: var(--meet-blue); box-shadow: 0 0 0 2px rgba(138,180,248,.28); }
+  .tile-video, .tile video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #000;
+  }
+  .tile.cam-off .tile-video { opacity: 0; pointer-events: none; }
+  .tile:not(.cam-off) .tile-ava { display: none; }
+  .tile.presenting .tile-video { object-fit: contain; background: #111; }
+  .tile-video.mirrored { transform: scaleX(-1); }
+  .tile-ava {
+    position: relative; z-index: 1;
+    width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center;
+    font-family: "Outfit",sans-serif; font-size: 2rem; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, #1a73e8, #4285f4);
+  }
+  .tap-play {
+    position: absolute; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 18;
+    border: 0; border-radius: 99px; padding: .65rem 1.2rem; font-weight: 700; font-size: .9rem;
+    background: rgba(26,115,232,.95); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    white-space: nowrap; max-width: 92%;
+  }
+  /* 50+ participant gallery: scrollable dense grid + page controls */
+  .tiles-wrap.count-many {
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    align-content: start; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .tiles-wrap.count-many .tile { aspect-ratio: 16 / 10; }
+  .tile-pager {
+    position: absolute; left: 50%; bottom: .65rem; transform: translateX(-50%); z-index: 19;
+    display: flex; align-items: center; gap: .5rem;
+    background: rgba(20,22,26,.82); color: #e8eaed; border: 1px solid rgba(255,255,255,.14);
+    border-radius: 99px; padding: .3rem .45rem; font-size: .82rem; backdrop-filter: blur(8px);
+  }
+  .tile-pager[hidden] { display: none; }
+  .meet-stage:has(.tap-play:not([hidden])) .tile-pager { bottom: 4.6rem; }
+  .tile-pager button {
+    width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12);
+    color: #fff; font-size: 1.1rem; line-height: 1; display: grid; place-items: center;
+  }
+  .tile-pager button:disabled { opacity: .35; }
+  .tile-pager span { min-width: 92px; text-align: center; font-variant-numeric: tabular-nums; }
+  @media (max-width: 680px) {
+    .tile-pager { bottom: calc(.5rem); }
+    .tiles-wrap.count-many { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+  }
+  .tile-hand {
+    position: absolute; top: .65rem; left: .65rem; z-index: 3;
+    background: #fef7e0; color: #b06000; font-size: .78rem; font-weight: 700;
+    padding: .2rem .6rem; border-radius: 99px; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  }
+  .tile-pin {
+    position: absolute; top: .65rem; right: .65rem; z-index: 3;
+    border: 0; border-radius: 99px; padding: .28rem .6rem;
+    background: rgba(32,33,36,.72); color: #fff; font-size: .74rem; font-weight: 600;
+    opacity: 0; transition: opacity .15s;
+  }
+  .tile:hover .tile-pin, .tile.is-pinned .tile-pin { opacity: 1; }
+  .tile-foot {
+    position: absolute; left: .65rem; bottom: .6rem; z-index: 3; max-width: calc(100% - 1.3rem);
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: rgba(32,33,36,.72); backdrop-filter: blur(6px);
+    padding: .22rem .65rem; border-radius: 99px; font-size: .8rem; font-weight: 600; color: #fff;
+  }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .eq-bars i { width: 2.5px; height: 3px; border-radius: 2px; background: var(--meet-blue); display: block; }
+  .tile.speaking .eq-bars i:nth-child(1) { animation: eq .55s ease-in-out infinite alternate; }
+  .tile.speaking .eq-bars i:nth-child(2) { animation: eq .4s ease-in-out .15s infinite alternate; }
+  .tile.speaking .eq-bars i:nth-child(3) { animation: eq .6s ease-in-out .3s infinite alternate; }
+  @keyframes eq { to { height: 12px; } }
+
+  /* Floating Reactions */
+  .reaction-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
+  .float-react {
+    position: absolute; bottom: 10px; display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+    animation: floatUp 2.6s ease-out forwards;
+  }
+  .float-react span { font-size: 2rem; line-height: 1; }
+  .float-react small { background: rgba(32,33,36,.8); color: #fff; font-size: .7rem; padding: 1px 7px; border-radius: 99px; }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(.8); opacity: 0; }
+    15% { opacity: 1; transform: translateY(-25px) scale(1.05); }
+    100% { transform: translateY(-280px) scale(1); opacity: 0; }
+  }
+
+  /* Slide-out Right Meet Drawer (Chat / People / Info) */
+  .meet-drawer {
+    width: 355px; max-width: 100%; background: #ffffff; color: #202124;
+    border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 14px 40px rgba(0,0,0,.38);
+  }
+  :root[data-theme="dark"] .meet-drawer { background: #292a2d; color: #e8eaed; }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between; padding: .95rem 1.1rem;
+    border-bottom: 1px solid rgba(128,128,128,.2);
+  }
+  .drawer-head h3 { font-family: "Outfit","Noto Sans Ethiopic",sans-serif; font-size: 1.05rem; font-weight: 700; }
+  .drawer-close { border: 0; background: transparent; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; color: inherit; }
+  .drawer-close:hover { background: rgba(128,128,128,.16); }
+  .drawer-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  .chat-feed { flex: 1; overflow-y: auto; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
+  .chat-msg {
+    max-width: 90%; padding: .55rem .8rem; border-radius: 14px;
+    background: #f1f3f4; color: #202124; align-self: flex-start;
+  }
+  :root[data-theme="dark"] .chat-msg { background: #3c4043; color: #e8eaed; }
+  .chat-msg.mine { align-self: flex-end; background: #d2e3fc; color: #174ea6; }
+  :root[data-theme="dark"] .chat-msg.mine { background: #1e3a5f; color: #d2e3fc; }
+  .chat-meta { display: flex; justify-content: space-between; gap: .5rem; font-size: .7rem; opacity: .78; margin-bottom: .18rem; }
+  .chat-text { font-size: .88rem; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .chat-del { border: 0; background: transparent; color: var(--meet-red); font-size: .72rem; font-weight: 700; margin-left: .35rem; }
+  .chat-form { display: flex; gap: .45rem; padding: .75rem 1rem; border-top: 1px solid rgba(128,128,128,.2); }
+  .chat-form input {
+    flex: 1; padding: .6rem .9rem; border-radius: 99px;
+    border: 1px solid rgba(128,128,128,.3); background: transparent; color: inherit; font-size: .88rem;
+  }
+  .chat-send { border: 0; border-radius: 99px; padding: .55rem .95rem; background: var(--meet-blue-ink); color: #fff; font-weight: 600; font-size: .84rem; }
+
+  .people-list { flex: 1; overflow-y: auto; padding: .75rem 1rem; display: grid; gap: .55rem; align-content: start; }
+  .person-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .5rem .6rem; border-radius: 12px; background: rgba(128,128,128,.08); }
+  .person-left { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+  .person-ava { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--meet-blue-ink); color: #fff; font-weight: 700; font-size: .84rem; flex-shrink: 0; }
+  .person-name { font-weight: 600; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .person-icons { display: flex; gap: .35rem; font-size: .82rem; align-items: center; flex-shrink: 0; }
+
+  .info-pane { padding: 1rem; overflow-y: auto; display: grid; gap: .9rem; align-content: start; font-size: .88rem; }
+  .info-box { padding: .85rem; border-radius: 12px; background: rgba(128,128,128,.1); display: grid; gap: .35rem; }
+
+  /* Bottom Google Meet Control Dock */
+  .meet-dock {
+    height: 76px; padding-inline: 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    background: var(--meet-bg); position: relative; flex-shrink: 0;
+  }
+  .dock-left { display: flex; align-items: center; gap: .65rem; font-size: .86rem; color: #e8eaed; min-width: 0; }
+  .dock-left strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+  .dock-center { display: flex; align-items: center; gap: .6rem; position: relative; }
+  .dock-right { display: flex; align-items: center; gap: .45rem; }
+
+  .m-btn {
+    width: 46px; height: 46px; border-radius: 50%; border: 0;
+    background: #3c4043; color: #fff; display: grid; place-items: center; font-size: 1.12rem;
+    position: relative; transition: background-color .16s, transform .15s;
+  }
+  .m-btn:hover:not(:disabled) { background: #4d5155; transform: translateY(-1px); }
+  .m-btn.active { background: var(--meet-blue); color: #202124; }
+  .m-btn.off { background: var(--meet-red); color: #fff; }
+  .m-btn.off:hover:not(:disabled) { background: var(--meet-red-hover); }
+  .m-btn.end { width: 64px; border-radius: 99px; background: var(--meet-red); font-size: 1.15rem; }
+  .m-btn.end:hover { background: var(--meet-red-hover); }
+  .m-btn.icon-clear { background: transparent; color: #e8eaed; width: 42px; height: 42px; }
+  .m-btn.icon-clear:hover { background: rgba(255,255,255,.1); }
+  .m-btn.icon-clear.active { background: rgba(138,180,248,.2); color: var(--meet-blue); }
+  .badge-num {
+    position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 99px; background: var(--meet-blue); color: #202124; font-size: .68rem; font-weight: 800; display: grid; place-items: center;
+  }
+
+  .react-tray {
+    position: absolute; bottom: 82px; left: 50%; transform: translateX(-50%); z-index: 25;
+    background: #303134; border: 1px solid rgba(255,255,255,.14); border-radius: 99px;
+    padding: .35rem .55rem; display: flex; gap: .25rem; box-shadow: 0 12px 30px rgba(0,0,0,.45);
+  }
+  .react-tray button { border: 0; background: transparent; font-size: 1.35rem; width: 40px; height: 40px; border-radius: 50%; transition: transform .15s, background-color .15s; }
+  .react-tray button:hover { background: rgba(255,255,255,.12); transform: scale(1.16); }
+
+  /* Standalone Chat Drawer when chatting from Lobby before joining call */
+  .lobby-chat-card { margin-top: 1.5rem; }
+  .mode-choice-panel { max-width: 760px; margin: clamp(2rem, 7vw, 5rem) auto; }
+  .mode-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+  .mode-choice {
+    display: grid; gap: .45rem; text-align: left; min-height: 135px; padding: 1.25rem;
+    border: 1px solid var(--border); border-radius: 18px; background: var(--surface-faint);
+    color: var(--ink); font: inherit; cursor: pointer;
+    transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+  }
+  .mode-choice:hover { transform: translateY(-2px); border-color: var(--meet-blue-ink); background: var(--surface-soft); }
+  .mode-choice strong { font-size: 1.1rem; }
+  .mode-choice small { color: var(--ink-muted); font-size: .86rem; }
+  :root[data-theme="dark"] .mode-choice { background: var(--surface); }
+  .lobby-shell.chat-only .lobby-grid { display: none; }
+  .lobby-shell.chat-only .lobby-chat-card { max-width: 760px; margin: 0 auto; }
+  .lobby-brand-group { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+
+  .toast { position: fixed; left: 50%; top: 1rem; transform: translateX(-50%); z-index: 90; background: #202124; color: #fff; border: 1px solid rgba(255,255,255,.18); padding: .62rem 1.2rem; border-radius: 99px; font-weight: 600; font-size: .88rem; max-width: 92vw; text-align: center; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+
+  @media (hover: none) {
+    .tile-pin { opacity: .85; }
+  }
+  @media (max-width: 920px) {
+    .lobby-grid { grid-template-columns: 1fr; }
+    .mode-choice-grid { grid-template-columns: 1fr; }
+    .tiles-wrap.spotlight-mode { grid-template-columns: 1fr; }
+    .tiles-wrap.spotlight-mode .tile.is-pinned { grid-row: auto; height: auto; aspect-ratio: 16 / 10; }
+    .meet-drawer { position: absolute; inset: .65rem; width: auto; z-index: 20; }
+    .dock-left { display: none; }
+    .meet-dock { justify-content: center; gap: .4rem; padding-inline: .5rem; }
+  }
+  @media (max-width: 820px) {
+    .nav-links, .nav-join { display: none; }
+    .menu-btn { display: flex; }
+  }
+  /* ===== Phone layout: keep every call control on screen, full-screen drawer, scrollable tiles ===== */
+  @media (max-width: 680px) {
+    .meet-body { padding: .45rem .45rem 0; gap: 0; }
+    .meet-stage { border-radius: 12px; }
+    .meet-top-strip { top: calc(.5rem + env(safe-area-inset-top, 0px)); left: .55rem; right: .55rem; }
+    .meet-pill-tag { font-size: .7rem; padding: .22rem .6rem; max-width: 56vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Dock: hide desktop-only buttons and fit mic, camera, hand, react, end + people + chat */
+    #dockShareBtn, #dockInfoBtn { display: none !important; }
+    .meet-dock {
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding: 0 .35rem env(safe-area-inset-bottom, 0px);
+      justify-content: space-between; gap: .2rem;
+    }
+    .dock-center { flex: 1 1 auto; justify-content: center; gap: .3rem; min-width: 0; }
+    .dock-right { gap: 0; flex-shrink: 0; }
+    .m-btn { width: 42px; height: 42px; font-size: 1.02rem; }
+    .m-btn.end { width: 54px; }
+    .m-btn.icon-clear { width: 36px; height: 36px; font-size: .95rem; }
+
+    /* Video grid */
+    .tiles-wrap { gap: .45rem; padding: .2rem; overflow-y: auto; align-content: start; -webkit-overflow-scrolling: touch; }
+    .tiles-wrap.count-1 { align-content: center; }
+    .tiles-wrap.count-1 .tile { max-height: calc(100dvh - 110px); }
+    .tiles-wrap.count-2, .tiles-wrap.count-4 { grid-template-columns: 1fr; align-content: start; }
+    .tiles-wrap.count-2 .tile, .tiles-wrap.count-4 .tile { aspect-ratio: 16 / 10; }
+    .tile-foot { font-size: .75rem; padding: .2rem .55rem; }
+    .tile-ava { width: 64px; height: 64px; font-size: 1.6rem; }
+    .tile-pin { opacity: .82; padding: .3rem .55rem; }
+
+    /* Drawer covers the whole phone screen */
+    .meet-drawer { position: fixed; inset: 0; width: auto; height: 100dvh; max-width: none; border-radius: 0; z-index: 70; }
+    .drawer-head { padding-top: calc(.95rem + env(safe-area-inset-top, 0px)); }
+    .drawer-close { width: 40px; height: 40px; font-size: 1.25rem; }
+    .chat-form { padding-bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); }
+    .chat-feed, .people-list, .info-pane { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .chat-msg { max-width: 88%; }
+
+    /* 16px inputs stop iOS Safari from zooming the page when the keyboard opens */
+    #lobbyChatInput, #inCallChatInput, .field input, input, select, textarea { font-size: 16px; }
+    .react-tray { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+    .tap-play { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Lobby */
+    .lobby-topbar { margin-bottom: 1rem; }
+    .lobby-shell { padding-top: 1.1rem; }
+    .preview-stage { border-radius: 16px; }
+    .lobby-actions .btn { flex: 1 1 auto; justify-content: center; }
+  }
+  @media (max-width: 540px) {
+    .room-chooser { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 370px) {
+    .m-btn { width: 38px; height: 38px; font-size: .95rem; }
+    .m-btn.end { width: 46px; }
+    .m-btn.icon-clear { width: 33px; height: 33px; font-size: .9rem; }
+    .dock-center { gap: .2rem; }
+    .badge-num { min-width: 16px; height: 16px; font-size: .62rem; }
+  }
+  @media (max-height: 460px) and (orientation: landscape) {
+    .meet-dock { height: calc(54px + env(safe-area-inset-bottom, 0px)); }
+    .m-btn { width: 38px; height: 38px; }
+    .m-btn.end { width: 48px; }
+    .m-btn.icon-clear { width: 34px; height: 34px; }
+    .tiles-wrap.count-1 .tile { max-height: calc(100dvh - 90px); }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <nav class="wrap top-nav" aria-label="Primary">
+    <a class="brand" href="index.html">
+      <img src="logo.jpg" alt="" width="34" height="34" onerror="this.style.display='none'">
+      <span data-am="ኪላ ማህበር">Kila Society</span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="index.html" data-am="መነሻ">Home</a>
+        <a href="memories.html" data-am="ትዝታዎች">Memories</a>
+        <a href="announcements.html" data-am="ማስታወቂያዎች">Announcements</a>
+        <a href="payment.html" data-am="ክፍያ">Payment</a>
+        <a class="active" href="community.html" aria-current="page" data-am="ስብሰባ እና ውይይት">Meeting & Chat</a>
+        <a href="about.html" data-am="ስለ እኛ">About</a>
+      </div>
+      <div class="nav-utils">
+        <button type="button" class="pill-btn" id="langBtn">አማርኛ</button>
+        <button type="button" class="pill-btn" id="themeBtn" aria-label="Toggle theme">☾</button>
+        <a class="nav-join" href="join.html" data-am="❤ ይቀላቀሉን">❤ Join us</a>
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-links">
+      <a href="index.html" data-am="መነሻ">Home</a>
+      <a href="memories.html" data-am="ትዝታዎች">Memories</a>
+      <a href="announcements.html" data-am="ማስታወቂያዎች">Announcements</a>
+      <a href="payment.html" data-am="ክፍያ">Payment</a>
+      <a href="community.html" data-am="ስብሰባ እና ውይይት">Meeting & Chat</a>
+      <a href="about.html" data-am="ስለ እኛ">About</a>
+    </div>
+    <a class="nav-join" style="justify-content:center;padding:.85rem" href="join.html" data-am="❤ ይቀላቀሉን">❤ Join us</a>
+  </div>
+</header>
+
+<!-- AUTH VIEW -->
+<main class="wrap" id="authView">
+  <section class="card auth-wrap">
+    <h1 style="font-family:Outfit,'Noto Sans Ethiopic',sans-serif;font-size:clamp(1.65rem,4vw,2.2rem);margin-bottom:.4rem" data-am="ስብሰባ እና ውይይት">Meeting & Chat</h1>
+    <p style="color:var(--ink-muted);margin-bottom:1.1rem;font-size:.94rem" data-am="በድምፅና በቪዲዮ ስብሰባ እንዲሁም በቀጥታ ውይይት ለመሳተፍ በመለያዎ ይግቡ።">Sign in with your Kila Society member account (or create one) to enter the Google Meet style conference room and live chat.</p>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" id="tabSignIn" data-am="ግባ">Sign In</button>
+      <button type="button" class="auth-tab" id="tabSignUp" data-am="መለያ ፍጠር">Create Account</button>
+      <button type="button" class="auth-tab" id="tabAdmin" data-am="አስተዳዳሪ">Admin</button>
+    </div>
+    <form id="signInForm">
+      <label class="field"><span data-am="ስምዎ (ወይም ስልክ)">Name or Phone</span><input type="text" id="siName" required autocomplete="username"></label>
+      <label class="field"><span data-am="የይለፍ ቃል">Password</span><input type="password" id="siPass" required autocomplete="current-password"></label>
+      <p class="err" id="siErr"></p>
+      <button type="submit" class="btn" style="width:100%" id="siBtn" data-am="ቀጥል →">Sign In →</button>
+    </form>
+    <form id="adminForm" hidden>
+      <p style="font-size:.85rem;color:var(--ink-muted);margin-bottom:.8rem" data-am="የኮሚቴ ስብሰባ ለአስተዳዳሪዎች ብቻ ነው።">The committee meeting is for admins only.</p>
+      <label class="field"><span data-am="የአስተዳዳሪ ስም">Admin username</span><input type="text" id="adName" required autocomplete="username"></label>
+      <label class="field"><span data-am="የይለፍ ቃል">Password</span><input type="password" id="adPass" required autocomplete="current-password"></label>
+      <p class="err" id="adErr"></p>
+      <button type="submit" class="btn" style="width:100%" id="adBtn" data-am="ግባ →">Sign in →</button>
+    </form>
+    <form id="signUpForm" hidden>
+      <label class="field"><span data-am="ሙሉ ስም">Full Name</span><input type="text" id="suName" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label class="field"><span data-am="ስልክ ቁጥር (አማራጭ)">Phone Number (optional)</span><input type="tel" id="suPhone" maxlength="20" autocomplete="tel"></label>
+      <label class="field"><span data-am="የይለፍ ቃል">Password</span><input type="password" id="suPass" required minlength="4" autocomplete="new-password"></label>
+      <p class="err" id="suErr"></p>
+      <button type="submit" class="btn" style="width:100%" id="suBtn" data-am="መለያ ፍጠር →">Create Account →</button>
+    </form>
+  </section>
+</main>
+
+<main class="wrap" id="entryChoiceView" hidden>
+  <section class="card mode-choice-panel">
+    <h1 style="font-family:Outfit,'Noto Sans Ethiopic',sans-serif;font-size:clamp(1.65rem,4vw,2.2rem);margin-bottom:.4rem" data-am="ምን መክፈት ይፈልጋሉ?">What would you like to open?</h1>
+    <p style="color:var(--ink-muted);font-size:.94rem" data-am="ስብሰባ ወይም የአባላት ጽሑፍ ውይይት ይምረጡ።">Choose a meeting or member chat.</p>
+    <div class="mode-choice-grid">
+      <button type="button" class="mode-choice" id="enterMeetingBtn">
+        <strong data-am="ስብሰባ">Meeting</strong>
+        <small data-am="የአሁኑን የስብሰባ ክፍል ክፈት።">Open the existing meeting lobby.</small>
+      </button>
+      <button type="button" class="mode-choice" id="enterChatBtn">
+        <strong data-am="ውይይት">Chat</strong>
+        <small data-am="ወደ ጽሑፍ ውይይት ብቻ ይግቡ።">Open text chat only.</small>
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- PRE-JOIN GREEN ROOM LOBBY (Google Meet "Ready to join?") -->
+<main class="wrap lobby-shell" id="lobbyView" hidden>
+  <div class="lobby-topbar">
+    <div class="lobby-brand-group">
+      <span id="lobbyBrand" style="font-family:Outfit,'Noto Sans Ethiopic',sans-serif;font-weight:800;font-size:1.15rem">Kila Meet</span>
+      <button type="button" class="pill-btn" id="lobbyBackBtn" hidden data-am="ወደ ምርጫዎች ተመለስ">Back to choices</button>
+    </div>
+    <div class="user-pill">
+      <span class="dot-live"></span>
+      <strong id="actorLabel">Member</strong>
+      <button type="button" class="pill-btn" id="signOutBtn" data-am="ውጣ">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="warn-banner" id="insecureBanner" hidden></div>
+
+  <div class="lobby-grid">
+    <!-- Camera Preview Stage -->
+    <div class="preview-stage">
+      <video id="previewVideo" autoplay playsinline muted hidden></video>
+      <div class="preview-avatar" id="previewAvatar">K</div>
+      <div class="preview-top">
+        <span class="preview-name" id="previewNameBadge">Member</span>
+      </div>
+      <div class="mic-meter" id="previewMeter" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="preview-controls">
+        <button type="button" class="circle-ctl" id="preMicBtn" title="Toggle microphone">🎙</button>
+        <button type="button" class="circle-ctl" id="preCamBtn" title="Toggle camera">📹</button>
+      </div>
+    </div>
+
+    <!-- Join Panel -->
+    <div class="lobby-right">
+      <h1 id="lobbyRoomHeading" data-am="ለመቀላቀል ዝግጁ ነዎት?">Ready to join?</h1>
+      <p id="lobbyRoomSub" style="color:var(--ink-desc);font-size:.95rem"></p>
+
+      <div class="room-chooser" role="tablist" aria-label="Select meeting room">
+        <button type="button" class="room-choice active" data-room="all">
+          <strong data-am="1. የሁሉም አባላት ስብሰባ">1. All Members</strong>
+          <small id="choiceAllStatus">Live · Built-in WebRTC</small>
+        </button>
+        <button type="button" class="room-choice" data-room="committee">
+          <strong data-am="2. የኮሚቴ ስብሰባ">2. Committee Meet</strong>
+          <small id="choiceComStatus">Live · Direct WebRTC</small>
+        </button>
+      </div>
+
+      <div class="lobby-peers" id="lobbyPeers"></div>
+
+      <div class="lobby-actions">
+        <button type="button" class="btn" id="joinNowBtn" data-am="አሁን ተቀላቀል (ቪዲዮ)">Join now</button>
+        <button type="button" class="btn ghost" id="joinAudioBtn" data-am="🎙 በድምፅ ብቻ">Join audio only</button>
+        <a class="btn ghost" id="lobbyExtLink" target="_blank" rel="noopener" hidden data-am="ውጫዊ ሊንክ ↗">External Link ↗</a>
+      </div>
+      <p id="lobbyNote" style="font-size:.78rem;color:var(--ink-muted)"></p>
+    </div>
+  </div>
+
+  <!-- Quick Lobby Text Chat (accessible even before entering call) -->
+  <section class="card lobby-chat-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.75rem;flex-wrap:wrap">
+      <div>
+        <h2 style="font-family:Outfit,'Noto Sans Ethiopic',sans-serif;font-size:1.18rem;font-weight:800" id="lobbyChatTitle">Live Room Chat</h2>
+        <p id="lobbyChatDescription" style="font-size:.82rem;color:var(--ink-muted)">Message members here or continue inside the call drawer.</p>
+      </div>
+      <span id="lobbyChatLocked" style="font-size:.78rem;font-weight:700;color:var(--meet-amber)" hidden>Chat Locked by Admin</span>
+    </div>
+    <div class="chat-feed" id="lobbyChatFeed" style="max-height:260px;border:1px solid var(--border);border-radius:16px;padding:.75rem"></div>
+    <form class="chat-form" id="lobbyChatForm" style="padding:.75rem 0 0;border-top:0">
+      <input type="text" id="lobbyChatInput" maxlength="1000" placeholder="Write a message to members..." required>
+      <button type="submit" class="btn lime small" id="lobbyChatSendBtn" data-am="ላክ">Send</button>
+    </form>
+  </section>
+</main>
+
+<!-- ACTIVE GOOGLE MEET THEATER -->
+<div class="meet-theater" id="meetTheater" hidden>
+  <div class="meet-body">
+    <div class="meet-stage">
+      <div class="meet-top-strip">
+        <span class="meet-pill-tag">
+          <img src="logo.jpg" alt="" onerror="this.style.display='none'">
+          <span id="theaterBadge">Kila Meet</span>
+        </span>
+        <span class="meet-pill-tag" id="callTimer">00:00</span>
+      </div>
+
+      <!-- Native Google Meet Video Grid (Built-in WebRTC for both rooms) -->
+      <div class="tiles-wrap count-1" id="tilesWrap"></div>
+
+      <!-- Floating Emoji Reactions -->
+      <div class="reaction-layer" id="reactionLayer" aria-hidden="true"></div>
+
+      <!-- Shown when the phone browser blocks unmuted autoplay until one tap -->
+      <button type="button" class="tap-play" id="tapPlayBtn" hidden data-am="▶ ድምጽ ለማጫወት ይንኩ">▶ Tap to play audio</button>
+
+      <!-- Gallery pagination for large meetings (50+ participants) -->
+      <div class="tile-pager" id="tilePager" hidden>
+        <button type="button" id="pagerPrev" aria-label="Previous page">‹</button>
+        <span id="pagerLabel"></span>
+        <button type="button" id="pagerNext" aria-label="Next page">›</button>
+      </div>
+
+      <!-- Remote audio elements for the large-meeting engine (stay mounted across gallery pages) -->
+      <div id="sfuAudioSink" hidden></div>
+
+      <!-- Emoji Picker Popup -->
+      <div class="react-tray" id="reactTray" hidden>
+        <button type="button" data-react="👍">👍</button>
+        <button type="button" data-react="👏">👏</button>
+        <button type="button" data-react="❤️">❤️</button>
+        <button type="button" data-react="🎉">🎉</button>
+        <button type="button" data-react="😂">😂</button>
+        <button type="button" data-react="🙏">🙏</button>
+      </div>
+    </div>
+
+    <!-- Google Meet Slide-In Right Drawer -->
+    <aside class="meet-drawer" id="meetDrawer" hidden>
+      <div class="drawer-head">
+        <h3 id="drawerTitle">In-call messages</h3>
+        <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close panel">✕</button>
+      </div>
+
+      <!-- Chat Tab -->
+      <div class="drawer-body" id="paneChat">
+        <div class="chat-feed" id="inCallChatFeed"></div>
+        <form class="chat-form" id="inCallChatForm">
+          <input type="text" id="inCallChatInput" maxlength="1000" placeholder="Send a message to everyone" required>
+          <button type="submit" class="chat-send" id="inCallChatSend" data-am="ላክ">Send</button>
+        </form>
+      </div>
+
+      <!-- People Tab -->
+      <div class="drawer-body" id="panePeople" hidden>
+        <div class="people-list" id="peopleList"></div>
+      </div>
+
+      <!-- Info Tab -->
+      <div class="drawer-body" id="paneInfo" hidden>
+        <div class="info-pane" id="infoPane"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Google Meet Bottom Control Bar -->
+  <div class="meet-dock">
+    <div class="dock-left">
+      <span id="dockTime" style="font-family:'JetBrains Mono',monospace;opacity:.85">00:00</span>
+      <span>|</span>
+      <strong id="dockRoomTitle">Kila Meet</strong>
+    </div>
+
+    <div class="dock-center">
+      <button type="button" class="m-btn" id="dockMicBtn" title="Microphone (M)">🎙</button>
+      <button type="button" class="m-btn" id="dockCamBtn" title="Camera (V)">📹</button>
+      <button type="button" class="m-btn" id="dockShareBtn" title="Present screen">🖥</button>
+      <button type="button" class="m-btn" id="dockHandBtn" title="Raise hand">✋</button>
+      <button type="button" class="m-btn" id="dockReactBtn" title="Send reaction">😊</button>
+      <button type="button" class="m-btn end" id="dockEndBtn" title="Leave call">📞</button>
+    </div>
+
+    <div class="dock-right">
+      <button type="button" class="m-btn icon-clear" id="dockInfoBtn" title="Meeting details">ⓘ</button>
+      <button type="button" class="m-btn icon-clear" id="dockPeopleBtn" title="People">
+        👥<span class="badge-num" id="peopleCount">1</span>
+      </button>
+      <button type="button" class="m-btn icon-clear" id="dockChatBtn" title="Chat with everyone">
+        💬<span class="badge-num" id="unreadBadge" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="livekit.bundle.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const ssGet = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
+
+let lang = lsGet("lang") === "am" ? "am" : "en";
+let theme = lsGet("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+let memberToken = lsGet("kila_member_token") || "";
+let adminToken = ssGet("kila_admin_token") || "";
+let actor = null;
+let siteData = null;
+let currentRoom = "all";
+let messages = [];
+let peers = [];
+let sse = null;
+const myPeerId = "p-" + Math.random().toString(36).slice(2, 10);
+
+/* Pre-join & Active Call State */
+let preStream = null;
+let preMicMuted = false;
+let preCamOff = false;
+let inCall = false;
+let callMode = "webrtc"; // 'webrtc' | 'jitsi'
+let localStream = null;
+let screenStream = null;
+let micMuted = false;
+let camOff = false;
+let handRaised = false;
+let pinnedPeerId = "";
+let activeDrawer = ""; // '', 'chat', 'people', 'info'
+let unreadCount = 0;
+let callStartedAt = 0;
+let timerInterval = null;
+
+const peerConns = new Map(); // peerId -> { pc, name, stream, pendingIce, remoteSet, ... }
+const speakingPeers = new Set();
+let audioCtx = null;
+let previewMeterStop = null;
+let localMeterStop = null;
+let rtcIceServers = [];
+
+/* Large-meeting engine (LiveKit SFU) state — used automatically when the server's SFU is running */
+let lkRoom = null;
+let lkAudioPub = null;
+let lkVideoPub = null;
+let lkScreenPub = null;
+let lkMutedFlag = false;
+const sfuPeers = new Map(); // remote participant identity -> { identity, name, participant, audioTrack, cameraTrack, screenTrack, audioEl }
+const SFU_PAGE_SIZE = 12;
+let sfuPage = 0;
+
+const tr = (en, am) => lang === "am" ? am : en;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const activeToken = () => memberToken || adminToken;
+const initials = name => String(name || "K").trim().slice(0, 1).toUpperCase();
+
+/* ==================== PHONE / MEDIA HELPERS ==================== */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const mediaSupported = () => Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const isSecureOrigin = () => window.isSecureContext === true || location.protocol === "https:" || ["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname);
+function phoneHttpsUrl() {
+  if (location.protocol === "https:") return location.href;
+  const port = Number((siteData && siteData.httpsPort) || 0);
+  if (!port) return location.href; // cloud deployment (Caddy) - pages are already HTTPS
+  const suffix = port !== 443 ? ":" + port : "";
+  return `https://${location.hostname}${suffix}${location.pathname}${location.search}`;
+}
+function mediaErrorText(err) {
+  if (!isSecureOrigin() || (err && err.name === "InsecureContextError")) {
+    return tr(`Camera & microphone need an HTTPS link on phones. Open ${phoneHttpsUrl()} and accept the certificate warning.`,
+      `ካሜራና ማይክሮፎን በስልክ ላይ ለመጠቀም HTTPS ያስፈልጋል። ${phoneHttpsUrl()} ይክፈቱ።`);
+  }
+  const name = (err && err.name) || "";
+  if (["NotAllowedError", "SecurityError", "PermissionDeniedError"].includes(name)) {
+    return tr("Camera/microphone permission was blocked. Allow it in your browser settings and try again.",
+      "የካሜራና ማይክሮፎን ፈቃድ ተከልክሏል። በብራውዘሩ ማስተካከያ ውስጥ ፍቀዱና እንደገና ይሞክሩ።");
+  }
+  if (["NotFoundError", "DevicesNotFoundError"].includes(name)) {
+    return tr("No camera or microphone was found on this device.", "በዚህ መሣሪያ ላይ ካሜራ ወይም ማይክሮፎን አልተገኘም።");
+  }
+  if (["NotReadableError", "TrackStartError"].includes(name)) {
+    return tr("The camera or microphone is busy in another app. Close other apps and try again.", "ካሜራው ወይም ማይክሮፎኑ በሌላ አፕ ተይዟል። ሌሎቹን አፕ ዘግተው ይሞክሩ።");
+  }
+  return tr("Could not access camera/microphone: " + ((err && err.message) || name || "unknown error"),
+    "ካሜራ/ማይክሮፎን ማግኘት አልተቻለም፦ " + ((err && err.message) || name || ""));
+}
+async function acquireMedia(audioOnly) {
+  if (!mediaSupported()) {
+    const e = new Error("Insecure context or unsupported browser");
+    e.name = "InsecureContextError";
+    throw e;
+  }
+  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  const video = { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24 } };
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio, video: audioOnly ? false : video });
+  } catch (err) {
+    const hard = ["NotAllowedError", "SecurityError", "PermissionDeniedError", "NotFoundError", "DevicesNotFoundError", "NotReadableError"].includes(err && err.name);
+    if (hard || audioOnly) throw err;
+    // Some Android/iOS cameras reject facingMode / size hints — retry with a minimal request
+    return await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+  }
+}
+
+/* Mobile browsers (especially iPhone Safari) block unmuted autoplay until the user taps. */
+const blockedVideos = new Set();
+function showTapPlayIfNeeded() {
+  const btn = $("#tapPlayBtn");
+  if (!btn) return;
+  const lkNeedsTap = Boolean(lkRoom && callMode === "livekit" && lkRoom.canPlaybackAudio === false);
+  btn.hidden = blockedVideos.size === 0 && !lkNeedsTap;
+}
+function safePlay(video) {
+  if (!video || !video.srcObject) return;
+  let p;
+  try { p = video.play(); } catch { return; }
+  if (p && typeof p.catch === "function") {
+    p.catch(() => {
+      if (video.muted) return;
+      blockedVideos.add(video);
+      showTapPlayIfNeeded();
+    });
+  }
+}
+function resumeAudio() {
+  try { if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); } catch {}
+  if (lkRoom && callMode === "livekit") {
+    try { lkRoom.startAudio().then(() => setTimeout(showTapPlayIfNeeded, 150)).catch(() => {}); } catch {}
+  }
+  for (const v of [...blockedVideos]) {
+    if (!v.isConnected || !v.srcObject) { blockedVideos.delete(v); continue; }
+    let p;
+    try { p = v.play(); } catch { blockedVideos.delete(v); continue; }
+    if (p && typeof p.then === "function") p.then(() => blockedVideos.delete(v)).catch(() => {});
+    else blockedVideos.delete(v);
+  }
+  setTimeout(showTapPlayIfNeeded, 250);
+}
+
+const items = [...document.querySelectorAll("[data-am]")];
+items.forEach(el => el.dataset.en = el.textContent);
+
+function applyPrefs() {
+  const am = lang === "am";
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.theme = theme;
+  items.forEach(el => el.textContent = am ? el.dataset.am : el.dataset.en);
+  const chatOnly = $("#lobbyView").classList.contains("chat-only");
+  $("#lobbyBrand").textContent = chatOnly ? tr("Member Chat", "የአባላት ውይይት") : "Kila Meet";
+  $("#lobbyChatDescription").textContent = chatOnly
+    ? tr("Chat with members here. Meeting and camera controls are not shown in this view.", "ከአባላት ጋር በጽሑፍ ይወያዩ። የስብሰባና የካሜራ መቆጣጠሪያዎች እዚህ አይታዩም።")
+    : tr("Message members here or continue inside the call drawer.", "ጥሪ ሳይጀምሩ በጽሑፍ መወያየት ይችላሉ።");
+  document.title = am ? "ስብሰባ እና ውይይት | ኪላ ማህበር" : "Meeting & Chat | Kila Society";
+  $("#langBtn").textContent = am ? "EN" : "አማርኛ";
+  $("#themeBtn").textContent = theme === "dark" ? "☀" : "☾";
+  $("#lobbyChatInput").placeholder = am ? "ለአባላት መልዕክት ይጻፉ..." : "Write a message to members...";
+  $("#inCallChatInput").placeholder = am ? "ለሁሉም መልዕክት ይላኩ" : "Send a message to everyone";
+  renderLobbyMeta();
+  renderChatFeeds();
+}
+$("#langBtn").onclick = () => { lang = lang === "am" ? "en" : "am"; lsSet("lang", lang); applyPrefs(); };
+$("#themeBtn").onclick = () => { theme = theme === "dark" ? "light" : "dark"; lsSet("theme", theme); applyPrefs(); };
+
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { el.hidden = true; }, 3400);
+}
+
+async function api(url, opts = {}) {
+  const tok = activeToken();
+  const headers = Object.assign({}, opts.headers || {});
+  if (tok) headers["x-member-token"] = tok;
+  if (opts.body && typeof opts.body === "object") {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(url, Object.assign({}, opts, { headers }));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error || "Request failed"); e.status = res.status; throw e; }
+  return data;
+}
+
+/* ==================== AUTH ==================== */
+function authTab(t) {
+  [["SignIn", "signInForm"], ["SignUp", "signUpForm"], ["Admin", "adminForm"]].forEach(([k, f]) => {
+    $("#tab" + k).classList.toggle("active", k === t); $("#" + f).hidden = k !== t;
+  });
+}
+$("#tabSignIn").onclick = () => authTab("SignIn");
+$("#tabSignUp").onclick = () => authTab("SignUp");
+$("#tabAdmin").onclick = () => authTab("Admin");
+$("#adminForm").onsubmit = async (e) => {
+  e.preventDefault(); $("#adErr").textContent = ""; $("#adBtn").disabled = true;
+  try {
+    const d = await api("/api/admin/login", { method: "POST", body: { username: $("#adName").value.trim(), password: $("#adPass").value } });
+    adminToken = d.token; try { sessionStorage.setItem("kila_admin_token", adminToken); } catch {}
+    memberToken = ""; lsSet("kila_member_token", "");
+    $("#adminForm").reset();
+    await bootPortal();
+  } catch (err) { $("#adErr").textContent = err.message; }
+  finally { $("#adBtn").disabled = false; }
+};
+$("#signInForm").onsubmit = async (e) => {
+  e.preventDefault(); $("#siErr").textContent = ""; $("#siBtn").disabled = true;
+  try {
+    const d = await api("/api/member/login", { method: "POST", body: { name: $("#siName").value.trim(), password: $("#siPass").value } });
+    memberToken = d.token; lsSet("kila_member_token", memberToken);
+    $("#signInForm").reset();
+    await bootPortal();
+  } catch (err) { $("#siErr").textContent = err.message; }
+  finally { $("#siBtn").disabled = false; }
+};
+$("#signUpForm").onsubmit = async (e) => {
+  e.preventDefault(); $("#suErr").textContent = ""; $("#suBtn").disabled = true;
+  try {
+    const d = await api("/api/member/register", { method: "POST", body: { name: $("#suName").value.trim(), phone: $("#suPhone").value.trim(), password: $("#suPass").value } });
+    memberToken = d.token; lsSet("kila_member_token", memberToken);
+    $("#signUpForm").reset();
+    await bootPortal();
+  } catch (err) { $("#suErr").textContent = err.message; }
+  finally { $("#suBtn").disabled = false; }
+};
+$("#signOutBtn").onclick = () => {
+  endCall();
+  stopPreStream();
+  if (sse) { sse.close(); sse = null; }
+  if (memberToken) fetch("/api/member/logout", { method: "POST", headers: { "x-member-token": memberToken } }).catch(() => {});
+  if (adminToken) fetch("/api/admin/logout", { method: "POST", headers: { "x-admin-token": adminToken } }).catch(() => {});
+  adminToken = ""; try { sessionStorage.removeItem("kila_admin_token"); } catch {}
+  memberToken = ""; lsSet("kila_member_token", "");
+  actor = null;
+  $("#entryChoiceView").hidden = true;
+  $("#lobbyView").hidden = true;
+  $("#lobbyView").classList.remove("chat-only");
+  $("#lobbyBackBtn").hidden = true;
+  $("#authView").hidden = false;
+};
+
+/* ==================== PRE-JOIN CAMERA & MIC PREVIEW ==================== */
+async function startPrePreview() {
+  stopPreStream();
+  if (!mediaSupported()) {
+    // Plain http:// on a phone: show the avatar and let the lobby banner explain HTTPS
+    updatePreviewDom();
+    renderLobbyMeta();
+    return;
+  }
+  try {
+    preStream = await acquireMedia(false);
+  } catch (err) {
+    // Camera missing/busy but mic might still work
+    try {
+      preStream = await acquireMedia(true);
+      preCamOff = true;
+    } catch (err2) {
+      preCamOff = true;
+      updatePreviewDom();
+      if (isSecureOrigin()) toast(mediaErrorText(err2));
+      return;
+    }
+  }
+  if (!preStream) { updatePreviewDom(); return; }
+  preStream.getAudioTracks().forEach(t => t.enabled = !preMicMuted);
+  preStream.getVideoTracks().forEach(t => t.enabled = !preCamOff);
+  updatePreviewDom();
+  if (previewMeterStop) { try { previewMeterStop(); } catch {} previewMeterStop = null; }
+  previewMeterStop = attachAudioMeter(preStream, (lvl) => {
+    const bars = $("#previewMeter").querySelectorAll("span");
+    bars.forEach((b, i) => { b.style.height = preMicMuted ? "4px" : Math.max(4, Math.min(18, Math.round(lvl * (1 + i * 0.35)))) + "px"; });
+  });
+}
+function stopPreStream() {
+  if (previewMeterStop) { try { previewMeterStop(); } catch {} previewMeterStop = null; }
+  if (preStream) { preStream.getTracks().forEach(t => t.stop()); preStream = null; }
+  const pv = $("#previewVideo");
+  if (pv) { try { pv.pause(); } catch {} pv.srcObject = null; }
+}
+function updatePreviewDom() {
+  const pv = $("#previewVideo");
+  const hasMedia = Boolean(preStream);
+  const hasVid = preStream && !preCamOff && preStream.getVideoTracks().some(t => t.enabled);
+  if (hasVid) {
+    if (pv.srcObject !== preStream) pv.srcObject = preStream;
+    safePlay(pv);
+  } else {
+    pv.srcObject = null;
+  }
+  pv.hidden = !hasVid;
+  $("#previewAvatar").hidden = hasVid;
+  $("#previewMeter").style.display = hasMedia && preStream.getAudioTracks().length ? "" : "none";
+  $("#preMicBtn").classList.toggle("off", preMicMuted);
+  $("#preMicBtn").textContent = preMicMuted ? "🔇" : "🎙";
+  $("#preCamBtn").classList.toggle("off", preCamOff);
+  $("#preCamBtn").textContent = preCamOff ? "🚫" : "📹";
+}
+$("#preMicBtn").onclick = () => {
+  resumeAudio();
+  preMicMuted = !preMicMuted;
+  if (preStream) preStream.getAudioTracks().forEach(t => t.enabled = !preMicMuted);
+  else if (!preMicMuted) startPrePreview();
+  updatePreviewDom();
+};
+$("#preCamBtn").onclick = async () => {
+  resumeAudio();
+  if (!preCamOff) {
+    preCamOff = true;
+    if (preStream) preStream.getVideoTracks().forEach(t => t.enabled = false);
+    updatePreviewDom();
+    return;
+  }
+  preCamOff = false;
+  const hasVidTrack = preStream && preStream.getVideoTracks().length > 0;
+  if (!hasVidTrack) { await startPrePreview(); return; }
+  preStream.getVideoTracks().forEach(t => t.enabled = true);
+  updatePreviewDom();
+};
+
+function attachAudioMeter(stream, onLevel) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx || !stream || !stream.getAudioTracks().length) return null;
+    // Web Audio on top of media playback can silence or reroute audio on iPhone Safari; skip meters there.
+    if (isIOS) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    const src = audioCtx.createMediaStreamSource(stream);
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    const buf = new Uint8Array(analyser.frequencyBinCount);
+    const timer = setInterval(() => {
+      if (audioCtx.state !== "running") return;
+      analyser.getByteFrequencyData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += buf[i];
+      onLevel((sum / buf.length) * 0.45);
+    }, 120);
+    return () => { clearInterval(timer); try { src.disconnect(); } catch {} };
+  } catch { return null; }
+}
+
+/* ==================== ROOM SWITCHING & LOBBY META ==================== */
+document.querySelectorAll(".room-choice").forEach(btn => {
+  btn.onclick = () => {
+    const next = btn.dataset.room;
+    if (next === currentRoom) return;
+    currentRoom = next;
+    document.querySelectorAll(".room-choice").forEach(b => b.classList.toggle("active", b === btn));
+    renderLobbyMeta();
+    connectRoom();
+  };
+});
+
+function renderLobbyMeta() {
+  const m = (siteData && siteData.meeting) || {};
+  const am = lang === "am";
+  const allSt = m.status || "live";
+  const comSt = m.committeeStatus || "live";
+  const stLabel = s => s === "live" ? tr("Live", "ቀጥታ") : s === "scheduled" ? tr("Scheduled", "የታቀደ") : tr("Closed", "ዝግ");
+
+  const platLabel = /jitsi/i.test(String(m.platform || "")) ? "Built-in WebRTC" : (m.platform || "Built-in WebRTC");
+  $("#choiceAllStatus").textContent = `${stLabel(allSt)} · ${platLabel}`;
+  $("#choiceComStatus").textContent = `${stLabel(comSt)} · Direct WebRTC`;
+
+  if (currentRoom === "all") {
+    $("#lobbyRoomHeading").textContent = am ? (m.titleAm || m.title || "የሁሉም አባላት ስብሰባ") : (m.title || "All Members Assembly");
+    $("#lobbyRoomSub").textContent = am ? (m.notesAm || m.notes || "") : (m.notes || "");
+    $("#lobbyChatTitle").textContent = tr("All Members Chat", "የሁሉም አባላት ውይይት");
+    const ext = $("#lobbyExtLink");
+    if (m.joinUrl) { ext.href = m.joinUrl; ext.hidden = false; } else ext.hidden = true;
+    const lockedOut = allSt === "offline" && !(actor && actor.isAdmin);
+    $("#joinNowBtn").disabled = lockedOut;
+    $("#joinAudioBtn").disabled = lockedOut;
+  } else {
+    $("#lobbyRoomHeading").textContent = am ? (m.committeeTitleAm || m.committeeTitle || "የኮሚቴ ስብሰባ") : (m.committeeTitle || "Committee Meet");
+    $("#lobbyRoomSub").textContent = am ? (m.committeeNotesAm || m.committeeNotes || "") : (m.committeeNotes || "");
+    $("#lobbyChatTitle").textContent = tr("Committee Chat", "የኮሚቴ ውይይት");
+    $("#lobbyExtLink").hidden = true;
+    const lockedOut = comSt === "offline" && !(actor && actor.isAdmin);
+    $("#joinNowBtn").disabled = lockedOut;
+    $("#joinAudioBtn").disabled = lockedOut;
+  }
+
+  const chatLocked = Boolean(m.chatLocked) && !(actor && actor.isAdmin);
+  $("#lobbyChatLocked").hidden = !Boolean(m.chatLocked);
+  $("#lobbyChatInput").disabled = chatLocked;
+  $("#lobbyChatSendBtn").disabled = chatLocked;
+  $("#inCallChatInput").disabled = chatLocked;
+  $("#inCallChatSend").disabled = chatLocked;
+
+  // Phones on plain http://<pc-ip> cannot open the camera/mic (browser blocks it). Show a clear HTTPS link.
+  const banner = $("#insecureBanner");
+  if (banner) {
+    if (!isSecureOrigin() && !mediaSupported()) {
+      banner.hidden = false;
+      banner.innerHTML = `<strong>${tr("Camera & microphone need HTTPS on phones.", "በስልክ ላይ ካሜራና ማይክሮፎን ለመጠቀም HTTPS ያስፈልጋል።")}</strong> <a href="${esc(phoneHttpsUrl())}">${tr("Open secure link →", "የHTTPS ሊንክ ክፈት →")}</a>`;
+    } else {
+      banner.hidden = true;
+    }
+  }
+  if (!isSecureOrigin() && !mediaSupported()) {
+    $("#lobbyNote").textContent = tr("This page is open over plain HTTP. Chat works, but join the call from the HTTPS link above so the phone allows camera & microphone.",
+      "ይህ ገጽ በHTTP ተከፍቷል። ውይይት ይሠራል፣ ነገር ግን በካሜራና ማይክሮፎን ለመቀላቀል ከላይ ያለውን የHTTPS ሊንክ ይክፈቱ።");
+  } else {
+    $("#lobbyNote").textContent = tr("Tip: Both rooms use the built-in WebRTC engine — no login or third-party app needed.",
+      "ማሳሰቢያ፡ ሁለቱም ክፍሎች የአካባቢውን WebRTC ይጠቀማሉ — ተጨማሪ መተግበሪያ አያስፈልግም።");
+  }
+}
+
+function renderPeersEverywhere() {
+  const activeCallPeers = peers.filter(p => p.inCall);
+  const lobbyBox = $("#lobbyPeers");
+  if (!peers.length) {
+    lobbyBox.innerHTML = `<span>${tr("No one else is here yet", "ገና ማንም አልገባም")}</span>`;
+  } else {
+    const names = peers.slice(0, 3).map(p => esc(p.name)).join(", ");
+    const extra = peers.length > 3 ? ` +${peers.length - 3}` : "";
+    const avas = peers.slice(0, 4).map(p => `<span class="mini-ava">${esc(initials(p.name))}</span>`).join("");
+    lobbyBox.innerHTML = `<span class="mini-ava-row">${avas}</span><span>${names}${extra} ${activeCallPeers.length ? tr(`(${activeCallPeers.length} in call)`, `(${activeCallPeers.length} በጥሪ ላይ)`) : tr("online in room", "በመድረኩ ላይ")}</span>`;
+  }
+
+  $("#peopleCount").textContent = peers.length || 1;
+  $("#peopleList").innerHTML = peers.map(p => `
+    <div class="person-row">
+      <div class="person-left">
+        <span class="person-ava">${esc(initials(p.name))}</span>
+        <div>
+          <div class="person-name">${esc(p.name)}${p.peerId === myPeerId ? " (" + tr("You", "እርስዎ") + ")" : ""}${p.isAdmin ? " · Admin" : ""}</div>
+          <small style="font-size:.72rem;opacity:.7">${p.inCall ? (p.presenting ? tr("Presenting", "ማያ ገጽ እያጋራ") : p.media === "video" ? tr("In video call", "በቪዲዮ ጥሪ") : tr("In voice call", "በድምፅ ጥሪ")) : tr("In chat lobby", "በውይይት ክፍል")}</small>
+        </div>
+      </div>
+      <div class="person-icons">
+        ${p.handRaised ? `<span title="Hand raised">✋</span>` : ""}
+        ${p.inCall ? `<span>${p.micMuted ? "🔇" : "🎙"}</span><span>${p.camOff ? "🚫" : "📹"}</span>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+/* ==================== ENTER & EXIT GOOGLE MEET THEATER ==================== */
+async function enterCall(audioOnly) {
+  if (inCall) return;
+  const m = (siteData && siteData.meeting) || {};
+  resumeAudio();
+
+  micMuted = preMicMuted;
+  camOff = audioOnly ? true : preCamOff;
+  handRaised = false;
+  pinnedPeerId = "";
+  callMode = "webrtc"; // Both rooms now use the built-in WebRTC engine (works on phones; no meet.jit.si iframe limits)
+
+  if (!mediaSupported()) {
+    toast(mediaErrorText());
+    renderLobbyMeta();
+    return;
+  }
+
+  try {
+    // Reuse the camera/mic already open in the lobby preview. On phones, stopping and immediately
+    // re-opening the camera can fail ("camera in use"), so hand the live stream directly to the call.
+    const reusable = preStream && preStream.getAudioTracks().some(t => t.readyState === "live");
+    if (reusable) {
+      localStream = preStream;
+      preStream = null;
+      if (previewMeterStop) { try { previewMeterStop(); } catch {} previewMeterStop = null; }
+      const pv = $("#previewVideo");
+      if (pv) { try { pv.pause(); } catch {} pv.srcObject = null; }
+      if (audioOnly) {
+        localStream.getVideoTracks().forEach(t => { t.stop(); localStream.removeTrack(t); });
+        camOff = true;
+      }
+    } else {
+      localStream = await acquireMedia(audioOnly);
+    }
+    localStream.getAudioTracks().forEach(t => t.enabled = !micMuted);
+    localStream.getVideoTracks().forEach(t => t.enabled = !camOff);
+    if (!localStream.getVideoTracks().length) camOff = true;
+  } catch (err) {
+    // Allow voice-only fallback if the camera is missing/busy
+    if (!audioOnly) {
+      try {
+        localStream = await acquireMedia(true);
+        camOff = true;
+        localStream.getAudioTracks().forEach(t => t.enabled = !micMuted);
+      } catch (err2) {
+        toast(mediaErrorText(err2));
+        return;
+      }
+    } else {
+      toast(mediaErrorText(err));
+      return;
+    }
+  }
+
+  if (localMeterStop) { try { localMeterStop(); } catch {} localMeterStop = null; }
+  localMeterStop = attachAudioMeter(localStream, (lvl) => {
+    const wasSpeaking = speakingPeers.has("local");
+    const nowSpeaking = !micMuted && lvl > 8;
+    if (nowSpeaking) speakingPeers.add("local");
+    else speakingPeers.delete("local");
+    if (wasSpeaking !== nowSpeaking) updateTileSpeakingClass("local", nowSpeaking);
+  });
+
+  inCall = true;
+  callStartedAt = Date.now();
+  $("#siteHeader").hidden = true;
+  $("#lobbyView").hidden = true;
+  $("#meetTheater").hidden = false;
+
+  const title = currentRoom === "all"
+    ? tr(m.title || "All Members Assembly", m.titleAm || m.title || "የሁሉም አባላት ስብሰባ")
+    : tr(m.committeeTitle || "Committee Meet", m.committeeTitleAm || m.committeeTitle || "የኮሚቴ ስብሰባ");
+  $("#theaterBadge").textContent = title;
+  $("#dockRoomTitle").textContent = title;
+  $("#tilesWrap").hidden = false;
+
+  await connectLiveKit(); // use the 50+ participant SFU engine when available; otherwise fall back to peer-to-peer mesh
+  syncDockButtons();
+  startCallTimer();
+  renderInfoPane();
+  renderRtcTiles();
+  await announceInCall();
+}
+
+async function announceInCall() {
+  try {
+    const res = await api("/api/rtc/signal", {
+      method: "POST",
+      body: { room: currentRoom, from: myPeerId, type: "call-join", media: camOff ? "voice" : "video", micMuted, camOff }
+    });
+    if (callMode !== "webrtc") return;
+    const others = (res.peers || []).filter(p => p.inCall && p.peerId !== myPeerId);
+    // Deterministic initiator (smaller peerId calls) stops both phones sending offers at the same time
+    for (const p of others) await callPeer(p.peerId, p.name, myPeerId < p.peerId);
+  } catch {}
+}
+
+function endCall() {
+  if (!inCall) return;
+  inCall = false;
+  callMode = "webrtc";
+  stopCallTimer();
+  stopScreenShare(true);
+  leaveLiveKit();
+  if (localMeterStop) { try { localMeterStop(); } catch {} localMeterStop = null; }
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  for (const pid of [...peerConns.keys()]) closePeer(pid);
+  resetTiles();
+  speakingPeers.clear();
+  $("#tapPlayBtn").hidden = true;
+  $("#meetTheater").hidden = true;
+  $("#siteHeader").hidden = false;
+  $("#lobbyView").hidden = false;
+  setDrawer("");
+
+  if (activeToken()) {
+    fetch("/api/rtc/signal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-member-token": activeToken() },
+      body: JSON.stringify({ room: currentRoom, from: myPeerId, type: "call-leave" })
+    }).catch(() => {});
+  }
+  // Give phone camera hardware a moment to be released before re-opening the lobby preview
+  setTimeout(() => {
+    if (!inCall && activeToken() && !$("#lobbyView").hidden) startPrePreview();
+  }, 450);
+}
+
+$("#joinNowBtn").onclick = () => enterCall(false);
+$("#joinAudioBtn").onclick = () => enterCall(true);
+$("#dockEndBtn").onclick = endCall;
+
+function startCallTimer() {
+  stopCallTimer();
+  const tick = () => {
+    const sec = Math.floor((Date.now() - callStartedAt) / 1000);
+    const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+    const ss = String(sec % 60).padStart(2, "0");
+    $("#callTimer").textContent = mm + ":" + ss;
+    const now = new Date();
+    $("#dockTime").textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  };
+  tick();
+  timerInterval = setInterval(tick, 1000);
+}
+function stopCallTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+/* ==================== GOOGLE MEET DOCK CONTROLS ==================== */
+function syncDockButtons() {
+  $("#dockMicBtn").classList.toggle("off", micMuted);
+  $("#dockMicBtn").textContent = micMuted ? "🔇" : "🎙";
+  $("#dockCamBtn").classList.toggle("off", camOff);
+  $("#dockCamBtn").textContent = camOff ? "🚫" : "📹";
+  $("#dockShareBtn").classList.toggle("active", Boolean(screenStream));
+  $("#dockHandBtn").classList.toggle("active", handRaised);
+}
+
+$("#dockMicBtn").onclick = () => {
+  resumeAudio();
+  if (!localStream) return;
+  const first = !micMuted; // true when unmuting after the mic was muted
+  micMuted = !micMuted;
+  localStream.getAudioTracks().forEach(t => t.enabled = !micMuted);
+  if (callMode === "livekit" && lkAudioPub && lkAudioPub.track) {
+    try { if (micMuted) lkAudioPub.track.mute(); else lkAudioPub.track.unmute(); } catch {}
+  }
+  syncDockButtons();
+  renderRtcTiles();
+  api("/api/rtc/signal", { method: "POST", body: { room: currentRoom, from: myPeerId, type: "media-state", micMuted, camOff } }).catch(() => {});
+  // If the user joined without microphone permission, retry acquiring it when they unmute
+  if (first && !localStream.getAudioTracks().length && mediaSupported()) {
+    acquireMedia(true).then(async (s) => {
+      const at = s.getAudioTracks()[0];
+      if (!at || !localStream) { s.getTracks().forEach(t => t.stop()); return; }
+      at.enabled = !micMuted;
+      localStream.addTrack(at);
+      if (callMode === "livekit" && lkRoom) {
+        try {
+          lkAudioPub = await lkRoom.localParticipant.publishTrack(at, { source: window.LiveKitClient.Track.Source.Microphone, name: "mic" });
+          if (micMuted && lkAudioPub.track && lkAudioPub.track.mute) await lkAudioPub.track.mute().catch(() => {});
+        } catch {}
+        renderRtcTiles();
+        return;
+      }
+      for (const [pid, entry] of peerConns.entries()) {
+        const sender = entry.pc.getSenders().find(x => x.track && x.track.kind === "audio");
+        if (sender) await sender.replaceTrack(at).catch(() => {});
+        else { entry.pc.addTrack(at, localStream); negotiatePeer(pid).catch(() => {}); }
+      }
+      if (!localMeterStop) {
+        localMeterStop = attachAudioMeter(localStream, (lvl) => {
+          const nowSpeaking = !micMuted && lvl > 8;
+          if (nowSpeaking) speakingPeers.add("local"); else speakingPeers.delete("local");
+          updateTileSpeakingClass("local", nowSpeaking);
+        });
+      }
+      renderRtcTiles();
+    }).catch(() => {});
+  }
+};
+
+$("#dockCamBtn").onclick = async () => {
+  resumeAudio();
+  if (!localStream) return;
+  if (camOff && !localStream.getVideoTracks().length) {
+    // Joined without camera (voice-only or no permission) — acquire now and renegotiate every peer
+    if (!mediaSupported()) { toast(mediaErrorText()); return; }
+    try {
+      let vidStream;
+      try {
+        vidStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } } });
+      } catch {
+        vidStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+      const vt = vidStream.getVideoTracks()[0];
+      vt.enabled = true;
+      localStream.addTrack(vt);
+      camOff = false;
+      if (callMode === "livekit" && lkRoom) {
+        try {
+          const LK = window.LiveKitClient;
+          lkVideoPub = await lkRoom.localParticipant.publishTrack(vt, {
+            source: LK.Track.Source.Camera, name: "camera", simulcast: true,
+            videoSimulcastLayers: [LK.VideoPresets.h360, LK.VideoPresets.h180]
+          });
+        } catch (e) { console.warn("LiveKit camera publish failed", e); }
+      } else {
+        for (const [pid, entry] of peerConns.entries()) {
+          const sender = entry.pc.getSenders().find(s => s.track && s.track.kind === "video");
+          if (sender) await sender.replaceTrack(vt).catch(() => {});
+          else {
+            entry.pc.addTrack(vt, localStream);
+            await negotiatePeer(pid).catch(() => {});
+          }
+        }
+      }
+    } catch (err) {
+      toast(mediaErrorText(err));
+      return;
+    }
+  } else {
+    camOff = !camOff;
+    localStream.getVideoTracks().forEach(t => t.enabled = !camOff);
+    if (callMode === "livekit" && lkVideoPub && lkVideoPub.track) {
+      try { if (camOff) lkVideoPub.track.mute(); else lkVideoPub.track.unmute(); } catch {}
+    }
+  }
+  syncDockButtons();
+  renderRtcTiles();
+  api("/api/rtc/signal", { method: "POST", body: { room: currentRoom, from: myPeerId, type: "media-state", media: camOff ? "voice" : "video", micMuted, camOff } }).catch(() => {});
+};
+
+/* Screen Share */
+async function startScreenShare() {
+  if (screenStream) { await stopScreenShare(false); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    toast(tr("Screen sharing is not supported in this browser.", "ማያ ገጽ ማጋራት በዚህ ብራውዘር አይደገፍም።"));
+    return;
+  }
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    const screenTrack = screenStream.getVideoTracks()[0];
+    screenTrack.onended = () => stopScreenShare(false);
+    if (callMode === "livekit" && lkRoom) {
+      try {
+        lkScreenPub = await lkRoom.localParticipant.publishTrack(screenTrack, { source: window.LiveKitClient.Track.Source.ScreenShare, name: "screen" });
+      } catch (e) { console.warn("LiveKit screen share publish failed", e); }
+    } else {
+      for (const [pid, entry] of peerConns.entries()) {
+        const sender = entry.pc.getSenders().find(s => s.track && s.track.kind === "video");
+        if (sender) await sender.replaceTrack(screenTrack).catch(() => {});
+        else {
+          entry.pc.addTrack(screenTrack, screenStream);
+          await negotiatePeer(pid).catch(() => {});
+        }
+      }
+    }
+    pinnedPeerId = "local";
+    syncDockButtons();
+    renderRtcTiles();
+    api("/api/rtc/signal", { method: "POST", body: { room: currentRoom, from: myPeerId, type: "media-state", presenting: true, media: "video", camOff: false } }).catch(() => {});
+  } catch {}
+}
+
+async function stopScreenShare(silent) {
+  if (!screenStream) return;
+  const lkPub = lkScreenPub;
+  lkScreenPub = null;
+  screenStream.getTracks().forEach(t => t.stop());
+  screenStream = null;
+  if (lkPub && lkRoom) {
+    try { await lkRoom.localParticipant.unpublishTrack(lkPub.track || lkPub, true); } catch {}
+  } else {
+    const camTrack = localStream && localStream.getVideoTracks()[0];
+    for (const { pc } of peerConns.values()) {
+      const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
+      if (sender) await sender.replaceTrack(camTrack || null).catch(() => {});
+    }
+  }
+  if (pinnedPeerId === "local") pinnedPeerId = "";
+  if (!silent) {
+    syncDockButtons();
+    renderRtcTiles();
+    api("/api/rtc/signal", { method: "POST", body: { room: currentRoom, from: myPeerId, type: "media-state", presenting: false, camOff } }).catch(() => {});
+  }
+}
+$("#dockShareBtn").onclick = startScreenShare;
+if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) $("#dockShareBtn").hidden = true;
+
+/* Raise Hand & Emoji Reactions */
+$("#dockHandBtn").onclick = async () => {
+  handRaised = !handRaised;
+  if (lkRoom) {
+    try { lkRoom.localParticipant.setMetadata(JSON.stringify({ hand: handRaised })).catch(() => {}); } catch {}
+  }
+  syncDockButtons();
+  renderRtcTiles();
+  try {
+    await api("/api/rtc/signal", { method: "POST", body: { room: currentRoom, from: myPeerId, type: "hand-toggle", raised: handRaised } });
+  } catch {}
+};
+
+$("#dockReactBtn").onclick = () => { $("#reactTray").hidden = !$("#reactTray").hidden; };
+$("#reactTray").querySelectorAll("button").forEach(btn => {
+  btn.onclick = async () => {
+    const emoji = btn.dataset.react;
+    $("#reactTray").hidden = true;
+    try { await api("/api/rtc/signal", { method: "POST", body: { room: currentRoom, from: myPeerId, type: "reaction", emoji } }); } catch {}
+  };
+});
+
+function spawnFloatingReaction(emoji, name) {
+  const layer = $("#reactionLayer");
+  const el = document.createElement("div");
+  el.className = "float-react";
+  el.style.left = (15 + Math.random() * 70) + "%";
+  el.innerHTML = `<span>${esc(emoji)}</span><small>${esc(name)}</small>`;
+  layer.append(el);
+  setTimeout(() => el.remove(), 2700);
+}
+
+/* Right Drawer (Chat / People / Info) */
+function setDrawer(which) {
+  activeDrawer = (activeDrawer === which) ? "" : which;
+  $("#meetDrawer").hidden = !activeDrawer;
+  $("#paneChat").hidden = activeDrawer !== "chat";
+  $("#panePeople").hidden = activeDrawer !== "people";
+  $("#paneInfo").hidden = activeDrawer !== "info";
+  $("#dockChatBtn").classList.toggle("active", activeDrawer === "chat");
+  $("#dockPeopleBtn").classList.toggle("active", activeDrawer === "people");
+  $("#dockInfoBtn").classList.toggle("active", activeDrawer === "info");
+  if (activeDrawer === "chat") {
+    unreadCount = 0;
+    $("#unreadBadge").hidden = true;
+    $("#drawerTitle").textContent = tr("In-call messages", "የስብሰባ ውይይት");
+    const feed = $("#inCallChatFeed");
+    feed.scrollTop = feed.scrollHeight;
+  } else if (activeDrawer === "people") {
+    $("#drawerTitle").textContent = tr(`People (${peers.length || 1})`, `ተሳታፊዎች (${peers.length || 1})`);
+  } else if (activeDrawer === "info") {
+    $("#drawerTitle").textContent = tr("Meeting details", "የስብሰባ መረጃ");
+    renderInfoPane();
+  }
+}
+$("#dockChatBtn").onclick = () => setDrawer("chat");
+$("#dockPeopleBtn").onclick = () => setDrawer("people");
+$("#dockInfoBtn").onclick = () => setDrawer("info");
+$("#drawerCloseBtn").onclick = () => setDrawer("");
+
+function renderInfoPane() {
+  const m = (siteData && siteData.meeting) || {};
+  const isAll = currentRoom === "all";
+  $("#infoPane").innerHTML = `
+    <div class="info-box">
+      <strong>${tr("Joining info", "የስብሰባ መረጃ")}</strong>
+      <span>${esc(location.href)}</span>
+      ${m.passcode && isAll ? `<span>${tr("Passcode", "ኮድ")}: <b>${esc(m.passcode)}</b></span>` : ""}
+      ${m.schedule ? `<span>${tr("Schedule", "ጊዜ")}: ${esc(isAll ? m.schedule : (m.committeeSchedule || m.schedule))}</span>` : ""}
+      ${m.host ? `<span>${tr("Host", "አስተናጋጅ")}: ${esc(m.host)}</span>` : ""}
+    </div>
+    <button type="button" class="btn small" id="copyMeetLinkBtn">${tr("Copy meeting link", "የስብሰባውን ሊንክ ቅዳ")}</button>
+    <div class="info-box">
+      <strong>${tr("Room mode", "የስብሰባ ክፍል")}</strong>
+      <span>${callMode === "livekit" ? tr("Large Meeting Engine (LiveKit SFU · 50+ participants)", "የትልቅ ስብሰባ ሞተር (LiveKit SFU · 50+ ተሳታፊዎች)") : isAll ? tr("All Members Assembly (Peer-to-peer)", "የሁሉም አባላት ስብሰባ (ቀጥታ ግንኙነት)") : tr("Committee Direct WebRTC Call", "የኮሚቴ ቀጥተኛ WebRTC ጥሪ")}</span>
+    </div>
+  `;
+  $("#copyMeetLinkBtn").onclick = () => {
+    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
+      .then(() => toast(tr("Link copied", "ሊንኩ ተቀድቷል")), () => toast(location.href));
+  };
+}
+
+/* ==================== LARGE MEETING ENGINE (LIVEKIT SFU · 50+ PARTICIPANTS) ==================== */
+function liveKitUrl() {
+  // Managed LiveKit Cloud SFU (e.g. Render deployment): phones connect straight to the cloud media server.
+  if (siteData && siteData.sfuUrl) return siteData.sfuUrl;
+  const sfuPort = Number((siteData && siteData.sfuPort) || 7880);
+  // location.host keeps the port when present (LAN: host:3443, cloud: domain on 443).
+  if (location.protocol === "https:") return `wss://${location.host}`;
+  const host = ["localhost", "127.0.0.1"].includes(location.hostname) ? "127.0.0.1" : location.hostname;
+  return `ws://${host}:${sfuPort}`;
+}
+
+function sfuUpsert(participant) {
+  if (!participant || !lkRoom) return null;
+  if (lkRoom.localParticipant && participant.identity === lkRoom.localParticipant.identity) return null;
+  let p = sfuPeers.get(participant.identity);
+  if (!p) {
+    p = { identity: participant.identity, name: participant.name || "Member", participant, audioTrack: null, cameraTrack: null, screenTrack: null, audioEl: null };
+    sfuPeers.set(participant.identity, p);
+  }
+  p.participant = participant;
+  p.name = participant.name || participant.identity || "Member";
+  return p;
+}
+
+function sfuApplyTrack(track, pub, participant) {
+  const p = sfuUpsert(participant);
+  if (!p || !track) return;
+  const LK = window.LiveKitClient;
+  if (track.kind === "audio") {
+    if (p.audioTrack === track) return;
+    p.audioTrack = track;
+    if (!p.audioEl) {
+      const el = document.createElement("audio");
+      el.autoplay = true;
+      el.setAttribute("playsinline", "");
+      $("#sfuAudioSink").append(el);
+      p.audioEl = el;
+    }
+    try { track.attach(p.audioEl); } catch {}
+    try { const pr = p.audioEl.play(); if (pr && pr.catch) pr.catch(() => showTapPlayIfNeeded()); } catch {}
+  } else if (pub && pub.source === LK.Track.Source.ScreenShare) {
+    if (p.screenTrack === track) return;
+    p.screenTrack = track;
+  } else {
+    if (p.cameraTrack === track) return;
+    p.cameraTrack = track;
+  }
+  renderRtcTiles();
+}
+
+function sfuRemoveTrack(track, pub, participant) {
+  const p = participant && sfuPeers.get(participant.identity);
+  if (!p) return;
+  const LK = window.LiveKitClient;
+  if (track && track.kind === "audio") {
+    if (p.audioTrack && p.audioTrack !== track) return;
+    try { track.detach(p.audioEl); } catch {}
+    if (p.audioEl) { try { p.audioEl.pause(); } catch {} p.audioEl.srcObject = null; p.audioEl.remove(); p.audioEl = null; }
+    p.audioTrack = null;
+  } else if (track && pub && pub.source === LK.Track.Source.ScreenShare) {
+    if (p.screenTrack === track) p.screenTrack = null;
+  } else if (track && p.cameraTrack === track) {
+    p.cameraTrack = null;
+  }
+  renderRtcTiles();
+}
+
+function sfuDropPeer(identity) {
+  const p = sfuPeers.get(identity);
+  if (!p) return;
+  if (p.audioEl) {
+    try { p.audioTrack && p.audioTrack.detach(p.audioEl); } catch {}
+    try { p.audioEl.pause(); } catch {}
+    p.audioEl.remove();
+  }
+  sfuPeers.delete(identity);
+  speakingPeers.delete(identity);
+  if (pinnedPeerId === identity) pinnedPeerId = "";
+}
+
+function sfuRemoteInfo(p) {
+  const LK = window.LiveKitClient;
+  const pubOf = (src) => { try { return p.participant.getTrackPublication(src); } catch { return null; } };
+  const camPub = pubOf(LK.Track.Source.Camera);
+  const scrPub = pubOf(LK.Track.Source.ScreenShare);
+  const micPub = pubOf(LK.Track.Source.Microphone);
+  const scrOn = Boolean(p.screenTrack && (!scrPub || !scrPub.isMuted));
+  const camOn = Boolean(p.cameraTrack && (!camPub || !camPub.isMuted));
+  const videoTrack = scrOn ? p.screenTrack : (camOn ? p.cameraTrack : null);
+  let hand = false;
+  try { hand = Boolean(JSON.parse(p.participant.metadata || "{}").hand); } catch {}
+  return {
+    id: p.identity, name: p.name, stream: null, sfuVideoTrack: videoTrack, isLocal: false,
+    muted: !p.audioTrack || Boolean(micPub && micPub.isMuted), camOff: !videoTrack, hand,
+    presenting: scrOn
+  };
+}
+
+function wireLiveKitEvents(room) {
+  const LK = window.LiveKitClient;
+  const tileIdOf = (participant) => (room.localParticipant && participant.identity === room.localParticipant.identity) ? "local" : participant.identity;
+  room.on(LK.RoomEvent.TrackSubscribed, (track, pub, participant) => sfuApplyTrack(track, pub, participant));
+  room.on(LK.RoomEvent.TrackUnsubscribed, (track, pub, participant) => sfuRemoveTrack(track, pub, participant));
+  room.on(LK.RoomEvent.TrackMuted, () => renderRtcTiles());
+  room.on(LK.RoomEvent.TrackUnmuted, () => renderRtcTiles());
+  room.on(LK.RoomEvent.ParticipantConnected, (participant) => { sfuUpsert(participant); renderRtcTiles(); });
+  room.on(LK.RoomEvent.ParticipantDisconnected, (participant) => { sfuDropPeer(participant.identity); renderRtcTiles(); });
+  room.on(LK.RoomEvent.ParticipantMetadataChanged, () => renderRtcTiles());
+  room.on(LK.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+    const active = new Set((speakers || []).map(s => tileIdOf(s)));
+    for (const id of new Set([...speakingPeers, ...active])) {
+      if (active.has(id)) speakingPeers.add(id); else speakingPeers.delete(id);
+      updateTileSpeakingClass(id, active.has(id));
+    }
+  });
+  room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => showTapPlayIfNeeded());
+  room.on(LK.RoomEvent.Reconnecting, () => toast(tr("Connection interrupted - reconnecting…", "ግንኙነት ተቋርጧል - በመገናኘት ላይ…")));
+  room.on(LK.RoomEvent.Reconnected, () => { renderRtcTiles(); });
+  room.on(LK.RoomEvent.Disconnected, () => {
+    if (lkRoom !== room || !inCall || callMode !== "livekit") return;
+    toast(tr("Large-meeting connection lost - switching to direct mode.", "የትልቅ ስብሰባ ግንኙነት ተቋርጧል - ወደ ቀጥተኛ ሁነታ በመቀየር ላይ።"));
+    leaveLiveKit();
+    if (inCall) { callMode = "webrtc"; renderRtcTiles(); announceInCall(); }
+  });
+}
+
+async function connectLiveKit() {
+  if (!siteData || !siteData.sfuEnabled || !window.LiveKitClient) return false;
+  const LK = window.LiveKitClient;
+  // Claim livekit mode while connecting so incoming peer-to-peer signals don't start a parallel mesh call.
+  callMode = "livekit";
+  try {
+    const d = await api("/api/livekit/token", { method: "POST", body: { room: currentRoom, peerId: myPeerId } });
+    if (!d || !d.token) { callMode = "webrtc"; return false; }
+    const room = new LK.Room({ adaptiveStream: true, dynacast: true });
+    wireLiveKitEvents(room);
+    await room.connect(liveKitUrl(), d.token, { autoSubscribe: true });
+    lkRoom = room;
+    callMode = "livekit";
+    // Publish the tracks we already have (no second camera open, no extra permission prompt)
+    const audioTrack = localStream && localStream.getAudioTracks().find(t => t.readyState === "live");
+    if (audioTrack) {
+      try {
+        lkAudioPub = await room.localParticipant.publishTrack(audioTrack, { source: LK.Track.Source.Microphone, name: "mic" });
+        if (micMuted && lkAudioPub.track && lkAudioPub.track.mute) await lkAudioPub.track.mute().catch(() => {});
+      } catch (e) { console.warn("LiveKit mic publish failed", e); }
+    }
+    const videoTrack = localStream && localStream.getVideoTracks().find(t => t.readyState === "live");
+    if (videoTrack) {
+      try {
+        lkVideoPub = await room.localParticipant.publishTrack(videoTrack, {
+          source: LK.Track.Source.Camera, name: "camera", simulcast: true,
+          videoSimulcastLayers: [LK.VideoPresets.h360, LK.VideoPresets.h180]
+        });
+        if (camOff && lkVideoPub.track && lkVideoPub.track.mute) await lkVideoPub.track.mute().catch(() => {});
+      } catch (e) { console.warn("LiveKit camera publish failed", e); }
+    }
+    if (handRaised) {
+      try { room.localParticipant.setMetadata(JSON.stringify({ hand: true })).catch(() => {}); } catch {}
+    }
+    // Pick up participants/tracks that were already in the room
+    for (const participant of room.remoteParticipants.values()) {
+      sfuUpsert(participant);
+      for (const pub of participant.trackPublications.values()) {
+        if (pub.track) sfuApplyTrack(pub.track, pub, participant);
+      }
+    }
+    setTimeout(() => { resumeAudio(); showTapPlayIfNeeded(); }, 350);
+    return true;
+  } catch (err) {
+    console.warn("LiveKit unavailable, using direct mode:", err && err.message);
+    lkRoom = null;
+    callMode = "webrtc";
+    return false;
+  }
+}
+
+async function leaveLiveKit() {
+  const room = lkRoom;
+  lkRoom = null;
+  lkAudioPub = null; lkVideoPub = null; lkScreenPub = null;
+  sfuPeers.clear();
+  const sink = $("#sfuAudioSink");
+  if (sink) sink.replaceChildren();
+  const pager = $("#tilePager");
+  if (pager) pager.hidden = true;
+  if (room) { try { await room.disconnect(); } catch {} }
+}
+
+function updatePager(total, pages, show) {
+  const pager = $("#tilePager");
+  if (!pager) return;
+  if (!show || pages <= 1) { pager.hidden = true; return; }
+  pager.hidden = false;
+  const start = sfuPage * SFU_PAGE_SIZE + 1;
+  const end = Math.min(total, start + SFU_PAGE_SIZE - 1);
+  $("#pagerLabel").textContent = tr(`${start}–${end} of ${total}`, `${start}–${end} ከ${total}`);
+  $("#pagerPrev").disabled = sfuPage <= 0;
+  $("#pagerNext").disabled = sfuPage >= pages - 1;
+}
+$("#pagerPrev").onclick = () => { if (sfuPage > 0) { sfuPage--; renderRtcTiles(); } };
+$("#pagerNext").onclick = () => { sfuPage++; renderRtcTiles(); };
+
+/* ==================== VIDEO TILES & WEBRTC MESH ==================== */
+const RTC_FALLBACK_ICE = [
+  { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+  { urls: ["stun:stun.cloudflare.com:3478"] }
+];
+const rtcConfig = () => ({ iceServers: rtcIceServers.length ? rtcIceServers : RTC_FALLBACK_ICE });
+async function loadRtcConfig() {
+  try {
+    const d = await api("/api/rtc/config");
+    if (d && Array.isArray(d.iceServers) && d.iceServers.length) rtcIceServers = d.iceServers;
+  } catch {}
+}
+
+const tileEls = new Map(); // tileId -> persistent tile DOM (avoids flicker / iOS video restarts on every update)
+const pendingLeaveTimers = new Map();
+
+function updateTileSpeakingClass(tileId, isSpeaking) {
+  const t = tileEls.get(tileId);
+  if (t) t.tile.classList.toggle("speaking", isSpeaking);
+}
+
+function getOrCreateTile(id) {
+  let t = tileEls.get(id);
+  if (t) return t;
+  const tile = document.createElement("div");
+  tile.className = "tile";
+  tile.dataset.tileId = id;
+
+  const video = document.createElement("video");
+  video.className = "tile-video";
+  video.autoplay = true;
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+  video.muted = id === "local"; // never echo our own microphone
+  video.addEventListener("loadedmetadata", () => { safePlay(video); });
+
+  const ava = document.createElement("div");
+  ava.className = "tile-ava";
+
+  const hand = document.createElement("span");
+  hand.className = "tile-hand";
+  hand.textContent = "✋ " + tr("Hand raised", "እጅ ተነስቷል");
+  hand.hidden = true;
+
+  const pin = document.createElement("button");
+  pin.type = "button";
+  pin.className = "tile-pin";
+  pin.addEventListener("click", () => {
+    pinnedPeerId = pinnedPeerId === id ? "" : id;
+    renderRtcTiles();
+  });
+
+  const foot = document.createElement("div");
+  foot.className = "tile-foot";
+
+  tile.append(video, ava, hand, pin, foot);
+  t = { tile, video, ava, hand, pin, foot, footKey: "", boundStream: null, sfuTrack: null };
+  tileEls.set(id, t);
+  return t;
+}
+
+function updateTile(id, info) {
+  const t = getOrCreateTile(id);
+  const { name, stream, sfuVideoTrack, isLocal, muted, camOff, hand, presenting } = info;
+  const liveVideo = Boolean(stream && stream.getVideoTracks().some(tr => tr.readyState === "live"));
+  // Remote audio-only peers keep their <video> element hidden (it still plays their voice) so the
+  // element is never swapped between <video> and <audio>, which breaks playback on iPhones.
+  const showVideo = sfuVideoTrack
+    ? true
+    : isLocal ? Boolean(stream && liveVideo && (!camOff || presenting)) : Boolean(stream && liveVideo && !camOff);
+  const isPinned = pinnedPeerId === id;
+
+  t.tile.classList.toggle("cam-off", !showVideo);
+  t.tile.classList.toggle("presenting", Boolean(presenting));
+  t.tile.classList.toggle("is-pinned", isPinned && id !== "local" ? true : isPinned);
+  t.tile.classList.toggle("speaking", speakingPeers.has(id));
+  t.video.classList.toggle("mirrored", Boolean(isLocal && !presenting));
+
+  if (sfuVideoTrack) {
+    // Large-meeting engine: attach the LiveKit track directly (adaptive streaming pauses hidden tiles)
+    if (t.sfuTrack !== sfuVideoTrack) {
+      if (t.sfuTrack) { try { t.sfuTrack.detach(t.video); } catch {} }
+      t.sfuTrack = sfuVideoTrack;
+      t.boundStream = null;
+      try { sfuVideoTrack.attach(t.video); } catch {}
+    }
+    if (showVideo) safePlay(t.video);
+  } else {
+    if (t.sfuTrack) {
+      try { t.sfuTrack.detach(t.video); } catch {}
+      t.sfuTrack = null;
+      try { t.video.pause(); } catch {}
+      t.video.srcObject = null;
+    }
+    if (stream) {
+      if (t.boundStream !== stream || t.resync) {
+        t.resync = false;
+        const changed = t.video.srcObject !== stream;
+        if (changed) {
+          try { t.video.pause(); } catch {}
+          t.video.srcObject = stream;
+        } else {
+          // iOS Safari may need a nudge after a track is added to an existing stream
+          try { t.video.srcObject = stream; } catch {}
+        }
+        t.boundStream = stream;
+      }
+      safePlay(t.video);
+    } else if (t.video.srcObject) {
+      try { t.video.pause(); } catch {}
+      t.video.srcObject = null;
+      t.boundStream = null;
+    }
+  }
+
+  t.ava.textContent = initials(name);
+  t.hand.hidden = !hand;
+  t.pin.textContent = isPinned ? tr("Unpin", "አንሳ") : tr("📌 Pin", "📌 ስቀል");
+  const footKey = `${name}|${presenting ? 1 : 0}|${muted ? 1 : 0}`;
+  if (t.footKey !== footKey) {
+    t.footKey = footKey;
+    t.foot.innerHTML = `<span class="eq-bars"><i></i><i></i><i></i></span><span>${esc(name)}${presenting ? " · " + tr("Presenting", "በማጋራት ላይ") : ""}</span>${muted ? "<span>🔇</span>" : ""}`;
+  }
+  return t;
+}
+
+function removeTile(id) {
+  const t = tileEls.get(id);
+  if (!t) return;
+  if (t.sfuTrack) { try { t.sfuTrack.detach(t.video); } catch {} t.sfuTrack = null; }
+  try { t.video.pause(); } catch {}
+  t.video.srcObject = null;
+  t.tile.remove();
+  tileEls.delete(id);
+}
+
+function resetTiles() {
+  for (const id of [...tileEls.keys()]) removeTile(id);
+  const wrap = $("#tilesWrap");
+  if (wrap) wrap.replaceChildren();
+  blockedVideos.clear();
+  showTapPlayIfNeeded();
+}
+
+function renderRtcTiles() {
+  if (!inCall) return;
+  const wrap = $("#tilesWrap");
+  const localMediaStream = screenStream || localStream;
+  const entries = [
+    {
+      id: "local",
+      name: ((actor && actor.name) || "Me") + " (" + tr("You", "እርስዎ") + ")",
+      stream: localMediaStream, isLocal: true, muted: micMuted,
+      camOff: screenStream ? false : camOff, hand: handRaised, presenting: Boolean(screenStream)
+    }
+  ];
+  if (callMode === "livekit" && lkRoom) {
+    for (const p of sfuPeers.values()) entries.push(sfuRemoteInfo(p));
+  } else if (callMode === "webrtc") {
+    for (const [pid, info] of peerConns.entries()) {
+      const pMeta = peers.find(x => x.peerId === pid) || {};
+      entries.push({
+        id: pid,
+        name: info.name || pMeta.name || "Member",
+        stream: info.stream || null,
+        isLocal: false,
+        muted: Boolean(pMeta.micMuted),
+        camOff: Boolean(pMeta.camOff),
+        hand: Boolean(pMeta.handRaised),
+        presenting: Boolean(pMeta.presenting)
+      });
+    }
+  }
+  const total = entries.length;
+  if (pinnedPeerId && !entries.some(e => e.id === pinnedPeerId)) pinnedPeerId = "";
+  const pages = Math.max(1, Math.ceil(total / SFU_PAGE_SIZE));
+  if (sfuPage >= pages) sfuPage = Math.max(0, pages - 1);
+
+  // Gallery paging keeps phones fast in 50+ meetings: only the visible page renders video;
+  // remote audio stays mounted in #sfuAudioSink and LiveKit adaptive streaming pauses hidden videos.
+  let visible = entries;
+  let pagerVisible = false;
+  if (pinnedPeerId && total > 1) {
+    if (callMode === "livekit" && total > 4) visible = entries.filter(e => e.id === pinnedPeerId);
+  } else if (callMode === "livekit" && pages > 1) {
+    visible = entries.slice(sfuPage * SFU_PAGE_SIZE, (sfuPage + 1) * SFU_PAGE_SIZE);
+    pagerVisible = true;
+  }
+
+  const ids = new Set(visible.map(e => e.id));
+  for (const id of [...tileEls.keys()]) if (!ids.has(id)) removeTile(id);
+
+  visible.forEach((e, idx) => {
+    const t = updateTile(e.id, e);
+    if (wrap.children[idx] !== t.tile) wrap.insertBefore(t.tile, wrap.children[idx] || null);
+  });
+
+  const singlePinned = Boolean(pinnedPeerId && total > 1 && visible.length === 1 && callMode === "livekit" && total > 4);
+  if (pinnedPeerId && total > 1) {
+    wrap.className = singlePinned ? "tiles-wrap count-1" : "tiles-wrap spotlight-mode";
+  } else if (total === 1) {
+    wrap.className = "tiles-wrap count-1";
+  } else if (total === 2) {
+    wrap.className = "tiles-wrap count-2";
+  } else if (total <= 4) {
+    wrap.className = "tiles-wrap count-4";
+  } else {
+    wrap.className = "tiles-wrap count-many";
+  }
+  updatePager(total, pages, pagerVisible);
+}
+
+async function sendSignal(to, type, data) {
+  await api("/api/rtc/signal", { method: "POST", body: { room: currentRoom, from: myPeerId, to, type, data } });
+}
+
+async function negotiatePeer(pid, iceRestart) {
+  const entry = peerConns.get(pid);
+  if (!entry || entry.closed) return;
+  const pc = entry.pc;
+  if (pc.signalingState !== "stable") return;
+  try {
+    entry.makingOffer = true;
+    const offer = await pc.createOffer(iceRestart ? { iceRestart: true } : undefined);
+    if (pc.signalingState !== "stable" || entry.closed) return;
+    await pc.setLocalDescription(offer);
+    await sendSignal(pid, "offer", pc.localDescription || offer);
+  } finally {
+    entry.makingOffer = false;
+  }
+}
+
+async function flushPendingIce(entry) {
+  if (!entry || entry.closed || !entry.remoteSet) return;
+  const queued = entry.pendingIce.splice(0);
+  for (const c of queued) {
+    try { await entry.pc.addIceCandidate(new RTCIceCandidate(c)); } catch {}
+  }
+}
+
+async function callPeer(pid, name, isInitiator) {
+  if (!pid || pid === myPeerId) return null;
+  const existing = peerConns.get(pid);
+  if (existing) {
+    if (name) existing.name = name;
+    if (isInitiator && !existing.remoteSet && existing.pc.signalingState === "stable" && !existing.makingOffer) {
+      await negotiatePeer(pid).catch(() => {});
+    }
+    return existing;
+  }
+  const pc = new RTCPeerConnection(rtcConfig());
+  const entry = {
+    pc, name: name || "Member", stream: new MediaStream(),
+    pendingIce: [], remoteSet: false, makingOffer: false, ignoreOffer: false,
+    polite: myPeerId > pid, // deterministic initiator is the smaller peerId; the other yields on glare
+    stopMeter: null, restartAttempts: 0, restartTimer: null, closed: false, resync: false
+  };
+  peerConns.set(pid, entry);
+
+  const audioTrack = localStream && localStream.getAudioTracks().find(t => t.readyState === "live");
+  const videoTrack = (screenStream && screenStream.getVideoTracks()[0]) || (localStream && localStream.getVideoTracks().find(t => t.readyState === "live"));
+  try { if (audioTrack) pc.addTrack(audioTrack, localStream); } catch {}
+  try { if (videoTrack) pc.addTrack(videoTrack, screenStream || localStream); } catch {}
+
+  pc.ontrack = (ev) => {
+    if (entry.closed) return;
+    const incoming = ev.streams && ev.streams[0] ? ev.streams[0].getTracks() : [ev.track];
+    for (const t of incoming) {
+      if (t && !entry.stream.getTracks().some(x => x.id === t.id)) entry.stream.addTrack(t);
+    }
+    if (ev.track && !entry.stream.getTracks().some(x => x.id === ev.track.id)) entry.stream.addTrack(ev.track);
+    entry.resync = true;
+    if (ev.track && ev.track.kind === "video") {
+      ev.track.addEventListener("ended", () => { entry.resync = true; renderRtcTiles(); });
+      ev.track.addEventListener("mute", () => renderRtcTiles());
+      ev.track.addEventListener("unmute", () => renderRtcTiles());
+    }
+    if (!entry.stopMeter && entry.stream.getAudioTracks().length) {
+      entry.stopMeter = attachAudioMeter(entry.stream, (lvl) => {
+        const now = lvl > 8;
+        if (now) speakingPeers.add(pid); else speakingPeers.delete(pid);
+        updateTileSpeakingClass(pid, now);
+      });
+    }
+    renderRtcTiles();
+  };
+  pc.onicecandidate = (ev) => {
+    if (ev.candidate && !entry.closed) {
+      sendSignal(pid, "ice", ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate).catch(() => {});
+    }
+  };
+  const onStateChange = () => {
+    if (entry.closed) return;
+    const cs = pc.connectionState || pc.iceConnectionState;
+    if (cs === "connected" || cs === "completed") {
+      entry.restartAttempts = 0;
+      if (entry.restartTimer) { clearTimeout(entry.restartTimer); entry.restartTimer = null; }
+    } else if (cs === "failed") {
+      restartPeerIce(pid);
+    }
+  };
+  pc.onconnectionstatechange = onStateChange;
+  pc.oniceconnectionstatechange = onStateChange;
+  pc.onicecandidateerror = () => {};
+
+  renderRtcTiles();
+  if (isInitiator) await negotiatePeer(pid);
+  return entry;
+}
+
+function restartPeerIce(pid) {
+  const entry = peerConns.get(pid);
+  if (!entry || entry.closed) return;
+  if (entry.restartAttempts >= 3) { closePeer(pid); return; }
+  entry.restartAttempts++;
+  try { if (typeof entry.pc.restartIce === "function") entry.pc.restartIce(); } catch {}
+  negotiatePeer(pid, true).catch(() => {});
+  if (entry.restartTimer) clearTimeout(entry.restartTimer);
+  entry.restartTimer = setTimeout(() => {
+    const cur = peerConns.get(pid);
+    if (!cur || cur !== entry || entry.closed) return;
+    const cs = entry.pc.connectionState || entry.pc.iceConnectionState;
+    if (cs === "failed" || cs === "disconnected") restartPeerIce(pid);
+  }, 5000);
+}
+
+function closePeer(pid) {
+  const timer = pendingLeaveTimers.get(pid);
+  if (timer) { clearTimeout(timer); pendingLeaveTimers.delete(pid); }
+  const entry = peerConns.get(pid);
+  if (!entry) { removeTile(pid); return; }
+  entry.closed = true;
+  if (entry.restartTimer) clearTimeout(entry.restartTimer);
+  if (entry.stopMeter) { try { entry.stopMeter(); } catch {} }
+  speakingPeers.delete(pid);
+  if (pinnedPeerId === pid) pinnedPeerId = "";
+  try { entry.pc.onconnectionstatechange = null; entry.pc.oniceconnectionstatechange = null; } catch {}
+  try { entry.pc.close(); } catch {}
+  peerConns.delete(pid);
+  renderRtcTiles();
+}
+
+function schedulePeerClose(pid) {
+  if (!peerConns.has(pid)) return;
+  const prev = pendingLeaveTimers.get(pid);
+  if (prev) clearTimeout(prev);
+  pendingLeaveTimers.set(pid, setTimeout(() => {
+    pendingLeaveTimers.delete(pid);
+    closePeer(pid);
+  }, 3500));
+}
+function cancelPeerClose(pid) {
+  const timer = pendingLeaveTimers.get(pid);
+  if (timer) { clearTimeout(timer); pendingLeaveTimers.delete(pid); }
+}
+function pruneStalePeers() {
+  const list = peers || [];
+  for (const pid of [...peerConns.keys()]) {
+    const p = list.find(x => x.peerId === pid);
+    if (!p || !p.inCall) closePeer(pid);
+  }
+}
+
+async function handleSignal({ from, fromName, type, data }) {
+  if (!from || from === myPeerId || !data) return;
+  cancelPeerClose(from);
+  let entry = peerConns.get(from);
+  if (type === "offer") {
+    if (!entry) {
+      entry = await callPeer(from, fromName, false);
+      if (!entry) return;
+    }
+    const pc = entry.pc;
+    const collision = entry.makingOffer || pc.signalingState !== "stable";
+    if (collision && !entry.polite) return; // impolite peer keeps its own offer; polite peer yields
+    if (collision && entry.polite) {
+      try { await pc.setLocalDescription({ type: "rollback" }); } catch {}
+    }
+    await pc.setRemoteDescription(new RTCSessionDescription(data));
+    entry.remoteSet = true;
+    await flushPendingIce(entry);
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    await sendSignal(from, "answer", pc.localDescription || ans);
+  } else if (type === "answer") {
+    if (!entry) return;
+    const pc = entry.pc;
+    if (pc.signalingState !== "have-local-offer") return;
+    await pc.setRemoteDescription(new RTCSessionDescription(data));
+    entry.remoteSet = true;
+    await flushPendingIce(entry);
+  } else if (type === "ice") {
+    if (!entry) return;
+    if (entry.remoteSet && entry.pc.remoteDescription) {
+      await entry.pc.addIceCandidate(new RTCIceCandidate(data)).catch(() => {});
+    } else {
+      entry.pendingIce.push(data);
+    }
+  }
+}
+
+/* ==================== LIVE CHAT & SSE STREAM ==================== */
+function renderChatFeeds() {
+  const html = !messages.length
+    ? `<p style="text-align:center;opacity:.65;margin:auto;font-size:.88rem">${tr("No messages yet. Say hello!", "ገና መልዕክት የለም። ሰላምታ ይላኩ!")}</p>`
+    : messages.map(m => {
+        const mine = actor && m.senderId === actor.id;
+        const time = new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        return `<div class="chat-msg ${mine ? "mine" : ""}">
+          <div class="chat-meta">
+            <span><strong>${esc(m.senderName)}</strong>${m.isAdmin ? " · Admin" : m.verified ? " · ✓" : ""}</span>
+            <span>${time}${actor && actor.isAdmin ? `<button type="button" class="chat-del" data-del-chat="${esc(m.id)}">✕</button>` : ""}</span>
+          </div>
+          <div class="chat-text">${esc(m.text)}</div>
+        </div>`;
+      }).join("");
+
+  ["#lobbyChatFeed", "#inCallChatFeed"].forEach(sel => {
+    const el = $(sel);
+    if (!el) return;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 70;
+    el.innerHTML = html;
+    el.querySelectorAll("[data-del-chat]").forEach(b => {
+      b.onclick = () => api("/api/admin/chat?id=" + encodeURIComponent(b.dataset.delChat), { method: "DELETE" }).catch(err => toast(err.message));
+    });
+    if (atBottom || messages.length < 10) el.scrollTop = el.scrollHeight;
+  });
+}
+
+async function sendChatText(inputEl, btnEl) {
+  const text = inputEl.value.trim();
+  if (!text) return;
+  btnEl.disabled = true;
+  try {
+    await api("/api/chat", { method: "POST", body: { room: currentRoom, text } });
+    inputEl.value = "";
+  } catch (err) { toast(err.message); }
+  finally { btnEl.disabled = false; inputEl.focus(); }
+}
+
+$("#lobbyChatForm").onsubmit = (e) => { e.preventDefault(); sendChatText($("#lobbyChatInput"), $("#lobbyChatSendBtn")); };
+$("#inCallChatForm").onsubmit = (e) => { e.preventDefault(); sendChatText($("#inCallChatInput"), $("#inCallChatSend")); };
+
+async function connectRoom() {
+  if (sse) { sse.close(); sse = null; }
+  try {
+    const data = await api("/api/chat?room=" + currentRoom);
+    messages = data.messages || [];
+    peers = data.peers || [];
+    renderChatFeeds();
+    renderPeersEverywhere();
+  } catch {}
+
+  const tok = activeToken();
+  if (!tok) return;
+  sse = new EventSource(`/api/rtc/stream?room=${encodeURIComponent(currentRoom)}&token=${encodeURIComponent(tok)}&peerId=${encodeURIComponent(myPeerId)}`);
+
+  // Fires on first connect and every automatic reconnect (phone sleep, Wi-Fi blip, server restart).
+  sse.addEventListener("hello", async e => {
+    try {
+      const d = JSON.parse(e.data);
+      if (Array.isArray(d.peers)) { peers = d.peers; renderPeersEverywhere(); }
+    } catch {}
+    if (!inCall) return;
+    // The server resets a reconnected peer's in-call flags, so re-announce ourselves and refresh PRIVATE state.
+    await announceInCall();
+    pruneStalePeers();
+    if (screenStream) api("/api/rtc/signal", { method: "POST", body: { room: currentRoom, from: myPeerId, type: "media-state", presenting: true, media: "video", camOff: false } }).catch(() => {});
+  });
+
+  sse.addEventListener("peers", e => {
+    try {
+      peers = JSON.parse(e.data).peers || [];
+      renderPeersEverywhere();
+      renderRtcTiles();
+    } catch {}
+  });
+  sse.addEventListener("chat-msg", e => {
+    try {
+      const m = JSON.parse(e.data);
+      if (!messages.some(x => x.id === m.id)) {
+        messages.push(m);
+        renderChatFeeds();
+        if (inCall && activeDrawer !== "chat") {
+          unreadCount++;
+          $("#unreadBadge").textContent = unreadCount;
+          $("#unreadBadge").hidden = false;
+        }
+      }
+    } catch {}
+  });
+  sse.addEventListener("chat-del", e => {
+    try {
+      const id = JSON.parse(e.data).id;
+      messages = messages.filter(x => x.id !== id);
+      renderChatFeeds();
+    } catch {}
+  });
+  sse.addEventListener("site-updated", e => {
+    try {
+      const d = JSON.parse(e.data);
+      if (d.meeting) { siteData = siteData || {}; siteData.meeting = d.meeting; renderLobbyMeta(); }
+    } catch {}
+  });
+  sse.addEventListener("hand-toggle", e => {
+    try {
+      const d = JSON.parse(e.data);
+      if (d.raised && d.peerId !== myPeerId && inCall) toast(`✋ ${d.name} ${tr("raised hand", "እጅ አነሳ")}`);
+    } catch {}
+  });
+  sse.addEventListener("reaction", e => {
+    try {
+      const d = JSON.parse(e.data);
+      if (inCall) spawnFloatingReaction(d.emoji, d.name);
+    } catch {}
+  });
+  sse.addEventListener("call-join", async e => {
+    try {
+      const d = JSON.parse(e.data);
+      if (!d || !d.peerId || d.peerId === myPeerId) return;
+      cancelPeerClose(d.peerId);
+      if (!inCall || callMode !== "webrtc") return;
+      // Only the smaller peerId sends the offer; the other side waits for that offer (no glare).
+      await callPeer(d.peerId, d.name, myPeerId < d.peerId);
+    } catch {}
+  });
+  sse.addEventListener("call-leave", e => { try { closePeer(JSON.parse(e.data).peerId); } catch {} });
+  // Do not drop a working call instantly when the phone's SSE hiccups; allow 3.5s for reconnect.
+  sse.addEventListener("peer-left", e => { try { schedulePeerClose(JSON.parse(e.data).peerId); } catch {} });
+  sse.addEventListener("signal", async e => {
+    if (!inCall || callMode !== "webrtc") return;
+    try { await handleSignal(JSON.parse(e.data)); } catch {}
+  });
+}
+
+async function refreshRoomData() {
+  try {
+    const data = await api("/api/chat?room=" + currentRoom);
+    messages = data.messages || [];
+    peers = data.peers || [];
+    renderChatFeeds();
+    renderPeersEverywhere();
+  } catch {}
+}
+
+async function reconnectIfNeeded() {
+  if (!activeToken() || !$("#authView").hidden || !$("#entryChoiceView").hidden) return;
+  if (!sse || sse.readyState === 2) { await connectRoom(); return; }
+  await refreshRoomData();
+  if (inCall) {
+    for (const [pid, entry] of peerConns.entries()) {
+      const cs = entry.pc.connectionState || entry.pc.iceConnectionState;
+      if (cs === "failed" || cs === "disconnected") restartPeerIce(pid);
+    }
+  }
+}
+
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  const slept = hiddenAt && (Date.now() - hiddenAt > 12000);
+  hiddenAt = 0;
+  resumeAudio();
+  if (slept) reconnectIfNeeded().catch(() => {});
+});
+window.addEventListener("online", () => { reconnectIfNeeded().catch(() => {}); });
+document.addEventListener("pointerdown", () => resumeAudio(), { passive: true });
+const tapPlayBtn = $("#tapPlayBtn");
+if (tapPlayBtn) tapPlayBtn.onclick = () => resumeAudio();
+
+/* ==================== BOOT & UTILS ==================== */
+async function bootPortal() {
+  try {
+    const s = await fetch("/api/site", { cache: "no-store" });
+    if (s.ok) siteData = await s.json();
+  } catch {}
+  try {
+    const d = await api("/api/chat?room=" + currentRoom);
+    actor = d.actor;
+    messages = d.messages || [];
+    peers = d.peers || [];
+    $("#actorLabel").textContent = actor.name + (actor.isAdmin ? " (Admin)" : "");
+    document.querySelector('.room-choice[data-room="committee"]').hidden = !actor.isAdmin;
+    $("#previewNameBadge").textContent = actor.name;
+    $("#previewAvatar").textContent = initials(actor.name);
+    $("#authView").hidden = true;
+    $("#entryChoiceView").hidden = false;
+    $("#lobbyView").hidden = true;
+    $("#lobbyView").classList.remove("chat-only");
+    $("#lobbyBackBtn").hidden = true;
+    applyPrefs();
+    renderLobbyMeta();
+    renderChatFeeds();
+    renderPeersEverywhere();
+  } catch {
+    $("#authView").hidden = false;
+    $("#entryChoiceView").hidden = true;
+    $("#lobbyView").hidden = true;
+  }
+}
+
+function returnToModeChoices() {
+  stopPreStream();
+  if (sse) { sse.close(); sse = null; }
+  $("#lobbyView").hidden = true;
+  $("#lobbyView").classList.remove("chat-only");
+  $("#lobbyBackBtn").hidden = true;
+  applyPrefs();
+  $("#entryChoiceView").hidden = false;
+}
+
+async function openMeetingMode() {
+  $("#entryChoiceView").hidden = true;
+  $("#lobbyView").classList.remove("chat-only");
+  $("#lobbyView").hidden = false;
+  $("#lobbyBackBtn").hidden = false;
+  applyPrefs();
+  renderLobbyMeta();
+  await loadRtcConfig();
+  connectRoom();
+  await startPrePreview();
+}
+
+function openChatMode() {
+  currentRoom = "all";
+  document.querySelectorAll(".room-choice").forEach(btn => btn.classList.toggle("active", btn.dataset.room === currentRoom));
+  $("#entryChoiceView").hidden = true;
+  $("#lobbyView").classList.add("chat-only");
+  $("#lobbyView").hidden = false;
+  $("#lobbyBackBtn").hidden = false;
+  applyPrefs();
+  renderLobbyMeta();
+  renderChatFeeds();
+  connectRoom();
+}
+
+$("#enterMeetingBtn").onclick = () => openMeetingMode().catch(err => toast(err.message));
+$("#enterChatBtn").onclick = openChatMode;
+$("#lobbyBackBtn").onclick = returnToModeChoices;
+
+const menuBtn = $("#menuBtn"), drawer = $("#mobileDrawer");
+if (menuBtn && drawer) {
+  const setNav = (open) => {
+    drawer.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", String(!open));
+    menuBtn.setAttribute("aria-expanded", String(open));
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+  menuBtn.onclick = () => setNav(!drawer.classList.contains("open"));
+  drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setNav(false)));
+  window.addEventListener("resize", () => { if (window.innerWidth > 820) setNav(false); });
+}
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    $("#reactTray").hidden = true;
+    if (activeDrawer) setDrawer("");
+  }
+});
+window.addEventListener("beforeunload", () => { stopPreStream(); endCall(); });
+
+applyPrefs();
+bootPortal();
+</script>
+<script src="password-toggle.js"></script>
+</body>
+</html>

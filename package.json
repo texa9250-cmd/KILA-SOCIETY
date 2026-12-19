@@ -1,0 +1,13 @@
+{
+  "name": "kila-society",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kila Society website, membership portal and 50+ participant live meeting (LiveKit)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin Dashboard | Kila Society</title>
+<link rel="icon" href="logo.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<link href="password-toggle.css" rel="stylesheet">
+<style>
+  @property --wm-x { syntax: "<percentage>"; inherits: false; initial-scale: 25%; }
+  @property --wm-y { syntax: "<percentage>"; inherits: false; initial-scale: 35%; }
+
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #e7fbc3;
+    --surface-soft: #f3fde3;
+    --surface-faint: #f9fef1;
+    --ink: #0f131f;
+    --ink-desc: #2e3857;
+    --ink-muted: #6a6c73;
+    --border: rgba(15, 19, 31, 0.14);
+    --header-frosted: rgba(255, 255, 255, 0.88);
+    --lime-50: #f9fef1;
+    --lime-100: #f3fde3;
+    --lime-200: #e7fbc3;
+    --lime-300: #d6f1a7;
+    --lime-400: #bde37a;
+    --lime-500: #c4ee78;
+    --cream-start: #e7fbc3;
+    --cream-mid: #f3fde3;
+    --cream-end: #d6f1a7;
+    --warn: #d97706;
+    --bad: #c62828;
+    --ok: #1f8a4c;
+    --gutter: clamp(1rem, 3.2vw, 2.5rem);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-wipe: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101114;
+    --surface: #181d15;
+    --surface-soft: #1d2419;
+    --surface-faint: #151813;
+    --ink: #ffffff;
+    --ink-desc: #cacbce;
+    --ink-muted: #a6a8ad;
+    --border: rgba(255, 255, 255, 0.15);
+    --header-frosted: rgba(16, 17, 20, 0.88);
+    --cream-start: rgba(214, 241, 167, 0.38);
+    --cream-mid: rgba(243, 253, 227, 0.22);
+    --cream-end: rgba(189, 227, 122, 0.16);
+    --warn: #fbbf24;
+    --bad: #ff8a8a;
+    --ok: #6fdc9a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+  body {
+    font-family: "DM Sans", "Noto Sans Ethiopic", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    overflow-x: clip;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+  :lang(am) body, :lang(am) h1, :lang(am) h2, :lang(am) h3 {
+    font-family: "Noto Sans Ethiopic", "DM Sans", sans-serif;
+    letter-spacing: 0 !important;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(1240px, 100%); padding-inline: var(--gutter); margin-inline: auto; }
+
+  /* Header */
+  header.site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--header-frosted);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav.top-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1rem; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 0.6rem; flex-shrink: 0;
+    font-family: "Outfit", "Noto Sans Ethiopic", sans-serif;
+    font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  :lang(am) .brand { text-transform: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+  .nav-links { display: flex; align-items: center; gap: 1.1rem; font-size: 0.88rem; font-weight: 500; color: var(--ink-desc); }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-utils { display: flex; align-items: center; gap: 0.5rem; }
+  .icon-btn {
+    padding: 0.38rem 0.8rem; border-radius: 99px; border: 1px solid var(--border);
+    background: transparent; font-size: 0.8rem; font-weight: 600;
+    transition: background-color 0.2s ease;
+  }
+  .icon-btn:hover { background: var(--surface-soft); }
+  .back-button {
+    position: fixed; left: 50%; bottom: calc(clamp(1rem, 2.2vw, 1.75rem) + env(safe-area-inset-bottom, 0px));
+    z-index: 44; transform: translateX(-50%); border: 1px solid var(--border); border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--ink);
+    padding: 0.55rem 1rem; font-size: 0.85rem; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(15, 19, 31, 0.12); cursor: pointer; backdrop-filter: blur(10px);
+    transition: transform 0.25s var(--ease-spring), background-color 0.25s ease;
+  }
+  .back-button:hover { transform: translate(-50%, -2px); background: var(--surface-soft); }
+
+  /* Buttons & Badges */
+  .badge {
+    display: inline-block; padding: 0.22rem 0.72rem;
+    background: linear-gradient(90deg, var(--lime-200), var(--lime-500));
+    color: #0f131f; font-weight: 700; font-size: 0.78rem;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    padding: 0.72rem 1.35rem; border-radius: 999px; border: 1px solid transparent;
+    background: var(--lime-500); color: #0f131f; font-weight: 700; font-size: 0.9rem;
+    transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(120, 160, 50, 0.28); }
+  .btn.ghost { background: transparent; border-color: var(--border); color: var(--ink); }
+  .btn.ghost:hover:not(:disabled) { background: var(--surface-soft); box-shadow: none; }
+  .btn.small { padding: 0.42rem 0.88rem; font-size: 0.8rem; }
+  .btn.danger { background: transparent; border-color: var(--bad); color: var(--bad); }
+  .btn.ok { background: transparent; border-color: var(--ok); color: var(--ok); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Login Gate */
+  .login-stage {
+    min-height: calc(100svh - 140px);
+    display: grid; place-items: center;
+    padding: 2.5rem 0;
+  }
+  .login-card {
+    width: min(440px, 100%);
+    background: var(--surface-faint);
+    border: 1px solid color-mix(in srgb, var(--lime-400) 45%, var(--border));
+    border-radius: 24px;
+    padding: clamp(1.5rem, 4vw, 2.35rem);
+    box-shadow: 0 24px 60px rgba(15, 19, 31, 0.08);
+  }
+  :root[data-theme="dark"] .login-card { background: var(--surface); }
+  .login-card h1 {
+    font-family: "Outfit", "Noto Sans Ethiopic", sans-serif;
+    font-size: clamp(1.65rem, 4vw, 2.2rem);
+    font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 0.4rem;
+  }
+  /* Dashboard Layout */
+  .dash-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem;
+    padding: 2rem 0 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .dash-head h1 {
+    font-family: "Outfit", "Noto Sans Ethiopic", sans-serif;
+    font-size: clamp(1.85rem, 4vw, 2.8rem);
+    font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.05;
+  }
+  :lang(am) .dash-head h1 { text-transform: none; }
+
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.85rem;
+    margin: 1.5rem 0;
+  }
+  .kpi {
+    background: var(--surface-soft); border: 1px solid color-mix(in srgb, var(--lime-400) 35%, var(--border));
+    border-radius: 18px; padding: 1rem 1.15rem;
+  }
+  .kpi small { display: block; color: var(--ink-muted); font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi b { font-family: "Outfit", sans-serif; font-size: 1.75rem; line-height: 1.15; display: block; margin-top: 0.2rem; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    padding: 0.45rem; border-radius: 99px;
+    background: var(--surface-soft); border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    border: 0; background: transparent; border-radius: 99px;
+    padding: 0.55rem 1.05rem; font-size: 0.86rem; font-weight: 700; color: var(--ink-desc);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { background: var(--ink); color: var(--bg); }
+
+  /* Panels & Forms */
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.35rem; align-items: start; }
+  .panel {
+    background: var(--surface-faint);
+    border: 1px solid color-mix(in srgb, var(--lime-400) 40%, var(--border));
+    border-radius: 22px;
+    padding: clamp(1.15rem, 2.8vw, 1.75rem);
+  }
+  :root[data-theme="dark"] .panel { background: var(--surface); }
+  .panel h2 {
+    font-family: "Outfit", "Noto Sans Ethiopic", sans-serif;
+    font-size: 1.28rem; font-weight: 800; margin-bottom: 0.35rem;
+  }
+  .panel-sub { color: var(--ink-muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
+
+  .field { display: block; margin-bottom: 0.85rem; }
+  .field > span { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.28rem; color: var(--ink-desc); }
+  .field input[type="text"],
+  .field input[type="password"],
+  .field input[type="email"],
+  .field input[type="tel"],
+  .field input[type="url"],
+  .field select,
+  .field textarea {
+    width: 100%; padding: 0.68rem 0.88rem; border-radius: 13px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+  }
+  .field textarea { min-height: 86px; resize: vertical; }
+  .field input[type="file"] {
+    width: 100%; padding: 0.55rem; border-radius: 13px;
+    border: 1.5px dashed var(--border); background: var(--bg);
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .check-row { display: flex; align-items: center; gap: 0.55rem; font-size: 0.9rem; font-weight: 600; margin: 0.5rem 0 1rem; cursor: pointer; }
+  .err { color: var(--bad); font-size: 0.88rem; font-weight: 600; min-height: 1.3em; margin: 0.35rem 0; }
+  .preview-box {
+    width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--surface-soft); margin-bottom: 0.85rem;
+  }
+  .preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Lists / Cards inside tabs */
+  .stack { display: grid; gap: 0.85rem; }
+  .item-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1rem 1.1rem; display: grid; gap: 0.55rem;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; }
+  .item-meta { font-family: "JetBrains Mono", monospace; font-size: 0.74rem; color: var(--ink-muted); }
+  .item-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.16rem 0.58rem; border-radius: 99px; font-size: 0.72rem; font-weight: 700;
+    border: 1px solid currentColor;
+  }
+  .pill.ok { color: var(--ok); }
+  .pill.warn { color: var(--warn); }
+  .pill.bad { color: var(--bad); }
+  .pill.muted { color: var(--ink-muted); }
+
+  .mem-row { display: flex; gap: 0.9rem; align-items: flex-start; }
+  .mem-thumb { width: 88px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+  .receipt-thumb { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; cursor: zoom-in; }
+
+  .month-ctrl-wrap { margin-top: 0.35rem; padding-top: 0.65rem; border-top: 1px dashed var(--border); }
+  .month-ctrl-label { font-size: 0.74rem; font-weight: 700; color: var(--ink-muted); margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center; }
+  .month-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.35rem; }
+  .mo-btn {
+    padding: 0.34rem 0.2rem; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--surface-soft); font-size: 0.72rem; font-weight: 700; color: var(--ink-desc);
+    text-align: center; transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .mo-btn:hover { border-color: var(--ink); }
+  .mo-btn.paid { background: var(--lime-500); border-color: var(--lime-400); color: #0f131f; }
+  .member-receipts { display: grid; gap: 0.45rem; margin-top: 0.35rem; }
+  .mini-pay-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; flex-wrap: wrap;
+    background: var(--surface-faint); border: 1px solid var(--border); border-radius: 10px; padding: 0.45rem 0.6rem;
+  }
+  @media (max-width: 520px) { .month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%); z-index: 80;
+    background: var(--ink); color: var(--bg);
+    padding: 0.72rem 1.25rem; border-radius: 99px; font-weight: 600; max-width: 92vw; text-align: center;
+  }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border); margin-top: 3rem; padding: 2rem 0 0; overflow: hidden; }
+  .footer-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; color: var(--ink-muted); font-size: 0.86rem; }
+  .footer-meta a { text-decoration: underline; text-underline-offset: 3px; }
+  .footer-wordmark-wrap { padding-bottom: 1.1rem; user-select: none; }
+  .footer-wordmark {
+    display: block; width: 100%; text-align: center;
+    font-family: "Outfit", "DM Sans", "Noto Sans Ethiopic", sans-serif;
+    font-size: clamp(2rem, 7vw, 5.2rem); font-weight: 800; line-height: 0.96; letter-spacing: 0.02em; text-transform: uppercase;
+    background: radial-gradient(circle at var(--wm-x) var(--wm-y), var(--cream-start) 0%, var(--cream-mid) 45%, var(--cream-end) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: wm-drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes wm-drift { 0% { --wm-x: 18%; --wm-y: 30%; } 50% { --wm-x: 55%; --wm-y: 65%; } 100% { --wm-x: 84%; --wm-y: 32%; } }
+
+  @media (max-width: 960px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .row2 { grid-template-columns: 1fr; }
+    .tabs { border-radius: 18px; }
+    .tab-btn { flex: 1 1 auto; text-align: center; }
+    .mem-row { flex-direction: column; }
+    .mem-thumb { width: 100%; height: 150px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  .howto { background: var(--surface-soft, #f3fde3); border: 1px solid var(--border); border-radius: 16px; padding: .8rem 1.1rem; margin-bottom: 1rem; }
+  .howto summary { font-weight: 700; cursor: pointer; }
+  .howto ol { margin: .5rem 0 0 1.3rem; display: grid; gap: .25rem; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="wrap top-nav" aria-label="Admin navigation">
+    <a class="brand" href="index.html">
+      <img src="logo.jpg" alt="" width="34" height="34" onerror="this.style.display='none'">
+      <span data-am="ኪላ ማህበር · አስተዳዳሪ">Kila Society · Admin</span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="index.html" data-am="መነሻ">Home</a>
+        <a href="memories.html" data-am="ትዝታዎች">Memories</a>
+        <a href="announcements.html" data-am="ማስታወቂያዎች">Announcements</a>
+        <a href="community.html" data-am="ስብሰባ እና ውይይት">Meeting & Chat</a>
+        <a href="payment.html" data-am="ክፍያ">Payment</a>
+        <a href="about.html" data-am="ስለ እኛ">About</a>
+      </div>
+      <div class="nav-utils">
+        <button type="button" class="icon-btn" id="langBtn">አማርኛ</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☾</button>
+        <button type="button" class="icon-btn" id="logoutBtn" hidden data-am="ውጣ">Log out</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-stage">
+    <form class="login-card" id="loginForm">
+      <span class="badge" data-am="የአስተዳዳሪ መግቢያ">Admin Access</span>
+      <h1 data-am="የኪላ ማህበር አስተዳዳሪ">Admin Sign In</h1>
+      <p class="panel-sub" data-am="ፎቶዎችን ለመጫን፣ እቅዶችን ለመጨመር፣ አባላትንና ክፍያዎችን ለማረጋገጥ እና ስብሰባዎችን ለመቆጣጠር ይግቡ።">Sign in to manage memories, plans, member verification, meetings, and contact messages.</p>
+      <label class="field">
+        <span data-am="የተጠቃሚ ስም">Username</span>
+        <input type="text" id="loginUser" value="admin" autocomplete="username" required>
+      </label>
+      <label class="field">
+        <span data-am="የይለፍ ቃል">Password</span>
+        <input type="password" id="loginPass" autocomplete="current-password" required>
+      </label>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button type="submit" class="btn" style="width:100%" id="loginSubmit" data-am="ግባ">Sign in to dashboard</button>
+    </form>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section id="dashView" hidden>
+    <div class="dash-head">
+      <div>
+        <span class="badge" data-am="የአስተዳደር ማዕከል">Control Center</span>
+        <h1 data-am="የማህበሩ አስተዳደር ገጽ">Kila Admin Dashboard</h1>
+      </div>
+      <div class="item-actions">
+        <a class="btn ghost small" href="index.html" data-am="ድረ ገጹን ይመልከቱ">Open Website ↗</a>
+        <a class="btn ghost small" href="announcements.html" data-am="ማስታወቂያዎች">Announcements ↗</a>
+        <a class="btn ghost small" href="memories.html" data-am="የትዝታዎች ማዕከል">Memories Gallery ↗</a>
+        <button type="button" class="btn small" id="refreshAllBtn" data-am="አድስ">Refresh</button>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><small data-am="ትዝታዎች">Memories</small><b id="kpiMemories">0</b></div>
+      <div class="kpi"><small data-am="እቅዶች">Plans</small><b id="kpiPlans">0</b></div>
+      <div class="kpi"><small data-am="የተረጋገጡ አባላት">Verified Members</small><b id="kpiVerified">0</b></div>
+      <div class="kpi"><small data-am="የሚጠብቁ ክፍያዎች">Pending Payments</small><b id="kpiPending">0</b></div>
+      <div class="kpi"><small data-am="አዲስ ጥሪ/መልዕክቶች">New Calls & Mail</small><b id="kpiMessages">0</b></div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" class="tab-btn active" data-tab="memories" data-am="1. ትዝታዎች">1. Memories</button>
+      <button type="button" class="tab-btn" data-tab="plans" data-am="2. እቅዶች">2. Plans</button>
+      <button type="button" class="tab-btn" data-tab="members" data-am="3. አባላት">3. Members</button>
+      <button type="button" class="tab-btn" data-tab="payments" data-am="4. ክፍያዎች">4. Payments</button>
+      <button type="button" class="tab-btn" data-tab="meeting" data-am="5. ስብሰባ">5. Meeting</button>
+      <button type="button" class="tab-btn" data-tab="inbox" data-am="6. ጥሪዎች እና Gmail">6. Calls & Gmail</button>
+      <button type="button" class="tab-btn" data-tab="announcements" data-am="7. ማስታወቂያዎች">7. Announcements</button>
+      <button type="button" class="tab-btn" data-tab="staff" data-am="8. ሠራተኞች">8. Staff</button>
+    </nav>
+
+    <!-- TAB 1: MEMORIES -->
+    <details class="howto" id="howto" open><summary id="howtoTitle"></summary><ol id="howtoSteps"></ol></details>
+    <div id="tab-memories" class="tab-panel grid-2">
+      <form class="panel" id="memForm">
+        <h2 data-am="አዲስ ትዝታ ይጫኑ">Upload Memory Photo</h2>
+        <p class="panel-sub" data-am="የተጫኑ ፎቶዎች በቀጥታ በትዝታዎች ገጽ ላይ በካርድ መልክ ይታያሉ።">Uploaded images save to the server and appear immediately as cards on the Memories page.</p>
+        <label class="field">
+          <span data-am="ፎቶ ይምረጡ">Photo file (JPG, PNG, WEBP)</span>
+          <input type="file" id="memFile" accept="image/*" required>
+        </label>
+        <div class="preview-box" id="memPreviewBox" hidden>
+          <img id="memPreviewImg" alt="Memory preview">
+        </div>
+        <div class="row2">
+          <label class="field"><span data-am="ርዕስ (እንግሊዝኛ)">Title (English)</span><input type="text" id="memTitle" required placeholder="e.g. Volunteer Day Gathering"></label>
+          <label class="field"><span data-am="ርዕስ (አማርኛ)">Title (Amharic)</span><input type="text" id="memTitleAm" placeholder="ለምሳሌ፡ የበጎ ሥራ ቀን"></label>
+        </div>
+        <div class="row2">
+          <label class="field">
+            <span data-am="ምድብ">Category</span>
+            <select id="memCat">
+              <option value="community">Community</option>
+              <option value="volunteering">Volunteering</option>
+              <option value="founding">Founding</option>
+            </select>
+          </label>
+          <label class="field"><span data-am="ቀን">Date</span><input type="text" id="memDate" value="2019 E.C."></label>
+        </div>
+        <label class="field"><span data-am="መግለጫ (እንግሊዝኛ)">Caption (English)</span><textarea id="memCaption" placeholder="Describe the moment..."></textarea></label>
+        <label class="field"><span data-am="መግለጫ (አማርኛ)">Caption (Amharic)</span><textarea id="memCaptionAm" placeholder="ስለ ፎቶው በአማርኛ ይጻፉ..."></textarea></label>
+        <p class="err" id="memErr"></p>
+        <button type="submit" class="btn" id="memSubmit" data-am="ወደ ትዝታዎች ጫን">Upload to Memories</button>
+      </form>
+
+      <div class="panel">
+        <h2 data-am="የተጫኑ ትዝታዎች">Published Memories</h2>
+        <p class="panel-sub" data-am="በትዝታዎች ገጽ ላይ የሚታዩ ካርዶች።">Cards currently shown on memories.html.</p>
+        <div id="memList" class="stack"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PLANS -->
+    <div id="tab-plans" class="tab-panel grid-2" hidden>
+      <form class="panel" id="planForm">
+        <h2 data-am="አዲስ እቅድ ይጨምሩ">Add Society Plan</h2>
+        <p class="panel-sub" data-am="የተጨመሩ እቅዶች በመነሻ ገጹ እቅዶች ክፍል ውስጥ ይታያሉ።">Plans added here automatically appear in the "Our plans" roadmap section on the homepage.</p>
+        <div class="row2">
+          <label class="field"><span data-am="የእቅድ ርዕስ (እንግሊዝኛ)">Title (English)</span><input type="text" id="planTitle" required placeholder="e.g. Support Elderly Families"></label>
+          <label class="field"><span data-am="የእቅድ ርዕስ (አማርኛ)">Title (Amharic)</span><input type="text" id="planTitleAm" placeholder="ለምሳሌ፡ አረጋውያንን መደገፍ"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span data-am="ቀን / ጊዜ">Target Date / Quarter</span><input type="text" id="planDate" placeholder="e.g. Megabit 2019 E.C."></label>
+          <label class="field">
+            <span data-am="ሁኔታ">Status</span>
+            <select id="planStatus">
+              <option value="planned">Planned</option>
+              <option value="in-progress">In progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span data-am="ዝርዝር (እንግሊዝኛ)">Details (English)</span><textarea id="planDetails" placeholder="Action steps and goals..."></textarea></label>
+        <label class="field"><span data-am="ዝርዝር (አማርኛ)">Details (Amharic)</span><textarea id="planDetailsAm" placeholder="የእቅዱ ዝርዝር በአማርኛ..."></textarea></label>
+        <p class="err" id="planErr"></p>
+        <button type="submit" class="btn" id="planSubmit" data-am="እቅድ አክል">Add Plan</button>
+      </form>
+
+      <div class="panel">
+        <h2 data-am="የማህበሩ እቅዶች">Current Roadmap Plans</h2>
+        <p class="panel-sub" data-am="ሁኔታውን ይቀይሩ ወይም ያስወግዱ።">Update progress status or remove items.</p>
+        <div id="planList" class="stack"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MEMBERS & PAYMENTS -->
+    <div id="tab-members" class="tab-panel" hidden>
+      <div class="panel">
+        <div class="item-top" style="margin-bottom:.35rem">
+          <div>
+            <h2 data-am="የአባላት ማረጋገጫ እና ወርሃዊ ክፍያ">Member Accounts & Paid Months</h2>
+            <p class="panel-sub" style="margin-bottom:0" data-am="የተመዘገቡ አባላትን ይመልከቱ፣ ደረሰኛቸውን ያረጋግጡ እና የከፈሉባቸውን ወራት ይምረጡ።">See member accounts, inspect uploaded receipt images, and mark which months they paid.</p>
+          </div>
+          <label style="font-size:.8rem;font-weight:700">
+            <span data-am="ዓ.ም">Year</span>
+            <select id="payYearSel" style="padding:.32rem .6rem;border-radius:10px;border:1px solid var(--border);background:var(--bg);margin-left:.3rem">
+              <option value="2018">2018 E.C.</option>
+              <option value="2019" selected>2019 E.C.</option>
+              <option value="2020">2020 E.C.</option>
+            </select>
+          </label>
+        </div>
+        <form id="memberForm" style="margin:1rem 0 1.15rem; padding-bottom:1rem; border-bottom:1px solid var(--border)">
+          <div class="row2">
+            <label class="field"><span data-am="ሙሉ ስም">Member Name</span><input type="text" id="mbrName" required placeholder="Full name"></label>
+            <label class="field"><span data-am="ስልክ ቁጥር">Phone</span><input type="tel" id="mbrPhone" required placeholder="09XX XXX XXX"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span data-am="ሚና">Role</span><input type="text" id="mbrRole" value="Member"></label>
+            <label class="field"><span data-am="ማስታወሻ">Note (optional)</span><input type="text" id="mbrNote" placeholder="Neighborhood / batch"></label>
+          </div>
+          <label class="check-row"><input type="checkbox" id="mbrVerified" checked> <span data-am="ወዲያውኑ እንደተረጋገጠ አባል መዝግብ">Mark as verified immediately</span></label>
+          <button type="submit" class="btn small" data-am="አባል ጨምር">Add Member</button>
+        </form>
+        <div id="memberList" class="stack"></div>
+      </div>
+
+    </div>
+
+    <div id="tab-payments" class="tab-panel" hidden>
+      <div class="panel">
+        <div class="item-top" style="margin-bottom:.75rem">
+          <div>
+            <h2 data-am="የክፍያ ማረጋገጫ">Payment Verification Queue</h2>
+            <p class="panel-sub" style="margin-bottom:0" data-am="ከክፍያ ገጽ የመጡ ወርሃዊ ክፍያዎችን ያጽድቁ ወይም አይቀበሉ።">Approve or reject monthly dues submitted by members.</p>
+          </div>
+          <a class="btn ghost small" href="payment.html" data-am="የክፍያ ገጽ">Open Payment Page ↗</a>
+        </div>
+        <div id="payList" class="stack"></div>
+      </div>
+    </div>
+
+    <div id="tab-staff" class="tab-panel grid-2" hidden>
+      <div class="panel">
+        <h2 data-am="የሠራተኛ መለያ ጨምር">Add Staff Account</h2>
+        <p class="panel-sub" data-am="ለአንድ ሰው የተገደበ መለያ ይስጡ። በዚሁ ገጽ ይገባል፤ እርስዎ የፈቀዱትን ብቻ ያያል።">Give a person a limited account. They sign in on this page and see only what you allow.</p>
+        <form id="staffForm">
+          <div class="row2">
+            <label class="field"><span data-am="ሙሉ ስም">Full name</span><input type="text" id="stName" required minlength="2"></label>
+            <label class="field"><span data-am="የተጠቃሚ ስም">Username</span><input type="text" id="stUser" required pattern="[A-Za-z0-9._-]{3,30}" autocomplete="off"></label>
+          </div>
+          <label class="field"><span data-am="የይለፍ ቃል (8+ ቁምፊ)">Password (8+ characters)</span><input type="password" id="stPass" required minlength="8" autocomplete="new-password"></label>
+          <label class="check-row"><input type="checkbox" class="stRole" value="payments"> <span data-am="ክፍያዎችን መቆጣጠር (ማጽደቅ ወይም አለመቀበል)">Control payments (approve or reject)</span></label>
+          <label class="check-row"><input type="checkbox" class="stRole" value="members"> <span data-am="አባላትን መቆጣጠር (መጨመር፣ ማጽደቅ፣ ማስወገድ)">Control members (add, approve, remove)</span></label>
+          <p class="err" id="stErr"></p>
+          <button type="submit" class="btn small" data-am="ሠራተኛ ጨምር">Add Staff</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2 data-am="የሠራተኞች መለያዎች">Staff Accounts</h2>
+        <div id="staffList" class="stack"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: MEETING PLATFORM -->
+    <div id="tab-meeting" class="tab-panel grid-2" hidden>
+      <form class="panel" id="meetingForm">
+        <div class="item-top" style="margin-bottom:.35rem">
+          <div>
+            <h2 data-am="የስብሰባ እና የውይይት መቆጣጠሪያ">Control All Members & Committee Meetings</h2>
+            <p class="panel-sub" style="margin-bottom:0" data-am="ሁለቱንም የስብሰባ ክፍሎች እና የቀጥታ ውይይት ይቆጣጠሩ።">Controls both the All Members Assembly room, Committee WebRTC room, and live member chat.</p>
+          </div>
+          <a class="btn ghost small" href="community.html" data-am="መድረኩን ክፈት ↗">Open Room ↗</a>
+        </div>
+        <h3 style="font-size:.95rem;margin:.95rem 0 .45rem" data-am="1. የሁሉም አባላት ስብሰባ">1. All Members Assembly (Voice/Video + Chat)</h3>
+        <div class="row2">
+          <label class="field">
+            <span data-am="ሁኔታ">All Members Status</span>
+            <select id="mtgStatus">
+              <option value="live">Live Now (Open to Join)</option>
+              <option value="scheduled">Scheduled (Upcoming)</option>
+              <option value="offline">Standby / Closed</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-am="መድረክ">Platform</span>
+            <input type="text" id="mtgPlatform" placeholder="Built-in WebRTC">
+          </label>
+        </div>
+        <div class="row2">
+          <label class="field"><span data-am="ርዕስ (እንግሊዝኛ)">Title (EN)</span><input type="text" id="mtgTitle"></label>
+          <label class="field"><span data-am="ርዕስ (አማርኛ)">Title (AM)</span><input type="text" id="mtgTitleAm"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span data-am="የJitsi ክፍል ስም">Embedded Room Name</span><input type="text" id="mtgRoomName" placeholder="KilaSocietyGeneralAssembly2019"></label>
+          <label class="field"><span data-am="ቀንና ሰዓት">Schedule / Time</span><input type="text" id="mtgSchedule" placeholder="Sunday 4:00 PM EAT"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span data-am="አስተናጋጅ">Host Name</span><input type="text" id="mtgHost"></label>
+          <label class="field"><span data-am="የይለፍ ኮድ (አማራጭ)">Passcode (optional)</span><input type="text" id="mtgPass"></label>
+        </div>
+        <label class="field"><span data-am="ውጫዊ ማስፈንጠሪያ (አማራጭ)">External Join Link (optional)</span><input type="url" id="mtgUrl" placeholder="https://meet.google.com/..."></label>
+        <label class="field"><span data-am="ማስታወሻ (እንግሊዝኛ)">Notes (EN)</span><textarea id="mtgNotes"></textarea></label>
+        <label class="field"><span data-am="ማስታወሻ (አማርኛ)">Notes (AM)</span><textarea id="mtgNotesAm"></textarea></label>
+
+        <h3 style="font-size:.95rem;margin:1.1rem 0 .45rem;padding-top:.8rem;border-top:1px solid var(--border)" data-am="2. የኮሚቴ ስብሰባ (WebRTC)">2. Committee Meetings (Self-Hosted WebRTC Voice/Video)</h3>
+        <div class="row2">
+          <label class="field">
+            <span data-am="የኮሚቴ ክፍል ሁኔታ">Committee Room Status</span>
+            <select id="comStatus">
+              <option value="live">Live Now (Open to Join)</option>
+              <option value="scheduled">Scheduled (Upcoming)</option>
+              <option value="offline">Standby / Closed</option>
+            </select>
+          </label>
+          <label class="field"><span data-am="የኮሚቴ ስብሰባ ጊዜ">Committee Schedule</span><input type="text" id="comSchedule" placeholder="Weekly Committee Check-in"></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span data-am="ርዕስ (እንግሊዝኛ)">Committee Title (EN)</span><input type="text" id="comTitle"></label>
+          <label class="field"><span data-am="ርዕስ (አማርኛ)">Committee Title (AM)</span><input type="text" id="comTitleAm"></label>
+        </div>
+        <label class="field"><span data-am="ማስታወሻ (እንግሊዝኛ)">Committee Notes (EN)</span><textarea id="comNotes"></textarea></label>
+        <label class="field"><span data-am="ማስታወሻ (አማርኛ)">Committee Notes (AM)</span><textarea id="comNotesAm"></textarea></label>
+        <label class="check-row"><input type="checkbox" id="chatLocked"> <span data-am="የአባላትን ውይይት ለጊዜው ቆልፍ (ማንበብ ብቻ)">Lock member chat (read-only for non-admins)</span></label>
+        <p class="err" id="mtgErr"></p>
+        <button type="submit" class="btn" data-am="የስብሰባ መረጃ አስቀምጥ">Save Meeting Controls</button>
+      </form>
+
+      <form class="panel" id="siteForm">
+        <h2 data-am="የማህበሩ አድራሻ እና ቴሌግራም">Community Contact & Telegram Link</h2>
+        <p class="panel-sub" data-am="በመነሻ ገጹ ላይ የሚታዩ ስልክ፣ ኢሜይል፣ ቦታ እና ቴሌግራም።">Public contact details and Telegram link displayed on the homepage.</p>
+        <label class="field"><span data-am="የማህበሩ ስልክ">Public Phone</span><input type="text" id="sitePhone"></label>
+        <label class="field"><span data-am="የማህበሩ ኢሜይል">Public Email</span><input type="email" id="siteEmail"></label>
+        <div class="row2">
+          <label class="field"><span data-am="ቦታ (እንግሊዝኛ)">Meeting Place (EN)</span><input type="text" id="siteLoc"></label>
+          <label class="field"><span data-am="ቦታ (አማርኛ)">Meeting Place (AM)</span><input type="text" id="siteLocAm"></label>
+        </div>
+        <label class="field"><span data-am="የቴሌግራም ቡድን ማስፈንጠሪያ">Telegram Group URL</span><input type="url" id="siteTg" placeholder="https://t.me/..."></label>
+        <p class="err" id="siteErr"></p>
+        <button type="submit" class="btn" data-am="አድራሻ አስቀምጥ">Save Public Contact Info</button>
+      </form>
+    </div>
+
+    <!-- TAB 5: CONTACT CALLS & GMAIL -->
+    <div id="tab-inbox" class="tab-panel grid-2" hidden>
+      <div class="panel">
+        <h2 data-am="የGmail አውቶማቲክ ማስተላለፊያ">Gmail Forwarding Setup</h2>
+        <p class="panel-sub" data-am="አባላት ወይም እንግዶች የጥሪ ጥያቄና አስተያየት ሲልኩ በቀጥታ ወደ Gmail ይላካል።">Connect a Gmail address + Google App Password so Contact Us calls and comments arrive directly in your Gmail inbox.</p>
+        <form id="gmailForm">
+          <label class="field"><span data-am="የሚልክ Gmail አድራሻ">Sender Gmail Address</span><input type="email" id="gmUser" placeholder="yourname@gmail.com" required></label>
+          <label class="field"><span data-am="የሚቀበል Gmail አድራሻ">Receive Alerts At (Gmail)</span><input type="email" id="gmTo" placeholder="kilasociety00@gmail.com"></label>
+          <label class="field"><span data-am="የGoogle App Password (16 ፊደል)">Google App Password</span><input type="password" id="gmPass" autocomplete="new-password" placeholder="Leave blank to keep existing password"></label>
+          <p class="item-meta" id="gmSavedHint" style="margin-bottom:.75rem"></p>
+          <label class="check-row"><input type="checkbox" id="gmEnabled"> <span data-am="አዲስ ጥሪና አስተያየት ሲመጣ ወዲያውኑ ወደ Gmail ላክ">Auto-forward incoming calls & comments to Gmail</span></label>
+          <p class="err" id="gmErr"></p>
+          <div class="item-actions">
+            <button type="submit" class="btn small" data-am="የGmail ቅንብር አስቀምጥ">Save Gmail Settings</button>
+            <button type="button" class="btn ghost small" id="gmTestBtn" data-am="የሙከራ ኢሜይል ላክ">Send Test Email</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2 data-am="የደረሱ ጥሪዎች እና አስተያየቶች">Incoming Calls & Comments</h2>
+        <p class="panel-sub" data-am="ከ«ያግኙን» ቅጽ የተላኩ ጥያቄዎችን ይከታተሉ ወይም በGmail ይመልሱ።">All callback requests and comments from Contact Us, with one-click Gmail reply.</p>
+        <div id="msgList" class="stack"></div>
+      </div>
+    </div>
+
+    <!-- TAB 6: ANNOUNCEMENTS -->
+    <div id="tab-announcements" class="tab-panel grid-2" hidden>
+      <form class="panel" id="annForm">
+        <h2 data-am="አዲስ ማስታወቂያ ይለጥፉ">Post Announcement</h2>
+        <p class="panel-sub" data-am="የተለጠፉ ማስታወቂያዎች በመነሻ ገጹ እና በማስታወቂያዎች ገጽ ላይ ወዲያውኑ ይታያሉ።">Published notices appear immediately on the Announcements page and homepage card.</p>
+        <div class="row2">
+          <label class="field"><span data-am="ርዕስ (እንግሊዝኛ)">Title (English)</span><input type="text" id="annTitle" required maxlength="140" placeholder="e.g. Monthly Gathering Notice"></label>
+          <label class="field"><span data-am="ርዕስ (አማርኛ)">Title (Amharic)</span><input type="text" id="annTitleAm" maxlength="140" placeholder="ለምሳሌ፡ የወርሃዊ ስብሰባ ጥሪ"></label>
+        </div>
+        <div class="row2">
+          <label class="field">
+            <span data-am="ምድብ">Category</span>
+            <select id="annCat">
+              <option value="general">General</option>
+              <option value="urgent">Urgent</option>
+              <option value="meeting">Meeting</option>
+              <option value="event">Event</option>
+            </select>
+          </label>
+          <label class="field"><span data-am="ቀን / ሰዓት">Date / Schedule</span><input type="text" id="annDate" maxlength="60" value="2019 E.C."></label>
+        </div>
+        <div class="row2">
+          <label class="field"><span data-am="ቦታ (እንግሊዝኛ)">Location (EN, optional)</span><input type="text" id="annLoc" maxlength="100" placeholder="e.g. Hawassa / Online"></label>
+          <label class="field"><span data-am="ቦታ (አማርኛ)">Location (AM, optional)</span><input type="text" id="annLocAm" maxlength="100" placeholder="ለምሳሌ፡ ሀዋሳ"></label>
+        </div>
+        <label class="field"><span data-am="ዝርዝር መልዕክት (እንግሊዝኛ)">Announcement Message (English)</span><textarea id="annBody" required maxlength="2000" placeholder="Write the announcement details..."></textarea></label>
+        <label class="field"><span data-am="ዝርዝር መልዕክት (አማርኛ)">Announcement Message (Amharic)</span><textarea id="annBodyAm" maxlength="2000" placeholder="የማስታወቂያውን ዝርዝር በአማርኛ ይጻፉ..."></textarea></label>
+        <label class="check-row"><input type="checkbox" id="annPinned"> <span data-am="ከላይ በዋናነት ስቀል (Pinned)">Pin to top of Announcements & Homepage</span></label>
+        <p class="err" id="annErr"></p>
+        <button type="submit" class="btn" id="annSubmit" data-am="ማስታወቂያ ልቀቅ">Publish Announcement</button>
+      </form>
+
+      <div class="panel">
+        <h2 data-am="የተለጠፉ ማስታወቂያዎች">Published Announcements</h2>
+        <p class="panel-sub" data-am="በማስታወቂያዎች ገጽ ላይ የሚታዩ መልዕክቶች።">Control what members see on announcements.html.</p>
+        <div id="annList" class="stack"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-meta">
+      <span>© <span data-am="ኪላ ማህበር">Kila Society</span> • 2026</span>
+      <a href="index.html" data-am="← ወደ መነሻ ገጽ">← Back to website</a>
+    </div>
+  </div>
+  <div class="footer-wordmark-wrap" aria-hidden="true">
+    <span class="footer-wordmark" data-am="ኪላ ማህበር">Kila Society</span>
+  </div>
+</footer>
+
+<button type="button" class="back-button" id="back-btn">← Back</button>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const ssGet = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
+const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch {} };
+
+let lang = lsGet("lang") === "am" ? "am" : "en";
+let theme = lsGet("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+let token = ssGet("kila_admin_token") || "";
+let activeTab = "memories";
+let uploadDataUrl = "";
+const tr = (en, am) => lang === "am" ? am : en;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const safeDataImg = s => typeof s === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
+
+const langNodes = [...document.querySelectorAll("[data-am]")];
+langNodes.forEach(el => el.dataset.en = el.textContent);
+
+function applyPrefs() {
+  const am = lang === "am";
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.theme = theme;
+  langNodes.forEach(el => el.textContent = am ? el.dataset.am : el.dataset.en);
+  $("#langBtn").textContent = am ? "EN" : "አማርኛ";
+  $("#themeBtn").textContent = theme === "dark" ? "☀" : "☾";
+  $("#back-btn").textContent = am ? "← ተመለስ" : "← Back";
+  $("#back-btn").setAttribute("aria-label", am ? "ወደ ቀደመው ገጽ ተመለስ" : "Go back one page");
+  document.title = am ? "የአስተዳዳሪ ገጽ | ኪላ ማህበር" : "Admin Dashboard | Kila Society";
+  try { showHowto(); } catch {}
+}
+$("#langBtn").onclick = () => { lang = lang === "am" ? "en" : "am"; lsSet("lang", lang); applyPrefs(); if (token) renderCached(); };
+$("#themeBtn").onclick = () => { theme = theme === "dark" ? "light" : "dark"; lsSet("theme", theme); applyPrefs(); };
+$("#back-btn").onclick = () => window.history.back();
+applyPrefs();
+
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { el.hidden = true; }, 3400);
+}
+
+async function api(url, opts = {}) {
+  if (location.protocol === "file:") {
+    throw new Error(tr("Please open http://localhost:3000/admin.html instead of opening the file directly.", "እባክዎ ፋይሉን በቀጥታ ከመክፈት ይልቅ http://localhost:3000/admin.html ይክፈቱ።"));
+  }
+  const headers = Object.assign({}, opts.headers || {});
+  if (token) headers.Authorization = "Bearer " + token;
+  if (opts.body && typeof opts.body === "object") {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(url, Object.assign({}, opts, { headers }));
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && url !== "/api/admin/login" && url !== "/api/staff/login") {
+    signOut(false);
+    throw new Error(tr("Session expired. Please sign in again.", "ጊዜው አልቋል። እባክዎ እንደገና ይግቡ።"));
+  }
+  if (res.status === 404) {
+    throw new Error(tr("Server needs restart: close any old Node/start-local window and run start-local.bat again.", "ሰርቨሩ መታደስ አለበት፦ የቆየውን የሰርቨር መስኮት ዘግተው start-local.bat እንደገና ያስጀምሩ።"));
+  }
+  if (!res.ok) throw new Error(data.error || ("Request failed (HTTP " + res.status + ")"));
+  return data;
+}
+
+function setAuthState(signedIn) {
+  $("#loginView").hidden = signedIn;
+  $("#dashView").hidden = !signedIn;
+  $("#logoutBtn").hidden = !signedIn;
+}
+
+function signOut(callApi = true) {
+  if (callApi && token) fetch("/api/admin/logout", { method: "POST", headers: { Authorization: "Bearer " + token } }).catch(() => {});
+  token = "";
+  ssSet("kila_admin_token", "");
+  setAuthState(false);
+}
+$("#logoutBtn").onclick = () => signOut(true);
+
+/* Tabs */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".tab-panel").forEach(p => { p.hidden = p.id !== "tab-" + activeTab; });
+    showHowto();
+  };
+});
+
+/* Login */
+$("#loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#loginErr").textContent = "";
+  const username = $("#loginUser").value.trim();
+  const password = $("#loginPass").value;
+  try {
+    let res;
+    try {
+      res = await api("/api/admin/login", { method: "POST", body: { username, password } });
+      res.role = "admin"; res.roles = ["payments", "members"];
+    } catch (e1) {
+      if (!/Invalid username/.test(e1.message)) throw e1;
+      res = await api("/api/staff/login", { method: "POST", body: { username, password } });
+    }
+    token = res.token;
+    ssSet("kila_admin_token", token);
+    $("#loginPass").value = "";
+    setAuthState(true);
+    applyRoles(res);
+    await loadAll();
+    toast(tr("Welcome, admin", "እንኳን ደህና መጡ"));
+  } catch (err) {
+    $("#loginErr").textContent = err.message;
+  }
+};
+
+/* State store */
+const state = { memories: [], plans: [], announcements: [], members: [], payments: [], site: null, messages: [], gmail: null };
+
+function updateKPIs() {
+  $("#kpiMemories").textContent = state.memories.length;
+  $("#kpiPlans").textContent = state.plans.length;
+  $("#kpiVerified").textContent = state.members.filter(m => m.verified).length;
+  $("#kpiPending").textContent = state.payments.filter(p => p.status === "pending").length;
+  $("#kpiMessages").textContent = state.messages.filter(m => m.status === "new").length;
+}
+
+function renderMemories() {
+  const box = $("#memList");
+  if (!state.memories.length) {
+    box.innerHTML = `<p class="panel-sub">${tr("No memories yet.", "ገና ምንም ትዝታ የለም።")}</p>`;
+    return;
+  }
+  box.innerHTML = state.memories.map(m => `
+    <div class="item-card">
+      <div class="mem-row">
+        <img class="mem-thumb" src="${esc(m.image)}" alt="${esc(m.title)}">
+        <div style="flex:1;min-width:0">
+          <div class="item-top">
+            <div>
+              <strong>${esc(lang === "am" ? (m.titleAm || m.title) : m.title)}</strong>
+              <div class="item-meta">${esc(m.category)} · ${esc(m.date || "")} · ${esc(m.uploadedBy || "Admin")}</div>
+            </div>
+            <button type="button" class="btn danger small" data-del-mem="${esc(m.id)}">${tr("Delete", "አጥፋ")}</button>
+          </div>
+          <p style="font-size:.88rem;color:var(--ink-desc);margin-top:.35rem">${esc(lang === "am" ? (m.captionAm || m.caption) : m.caption)}</p>
+        </div>
+      </div>
+    </div>
+  `).join("");
+  box.querySelectorAll("[data-del-mem]").forEach(b => {
+    b.onclick = async () => {
+      try {
+        await api("/api/admin/memories?id=" + encodeURIComponent(b.dataset.delMem), { method: "DELETE" });
+        toast(tr("Memory removed", "ትዝታው ተወግዷል"));
+        await loadMemories();
+      } catch (err) { toast(err.message); }
+    };
+  });
+}
+
+function renderPlans() {
+  const box = $("#planList");
+  if (!state.plans.length) {
+    box.innerHTML = `<p class="panel-sub">${tr("No plans added yet.", "ገና ምንም እቅድ አልተጨመረም።")}</p>`;
+    return;
+  }
+  box.innerHTML = state.plans.map(p => {
+    const cls = p.status === "completed" ? "ok" : p.status === "in-progress" ? "warn" : "muted";
+    return `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <strong>${esc(lang === "am" ? (p.titleAm || p.title) : p.title)}</strong>
+            <div class="item-meta">${esc(p.date || "")}</div>
+          </div>
+          <span class="pill ${cls}">${esc(p.status)}</span>
+        </div>
+        ${p.details || p.detailsAm ? `<p style="font-size:.9rem;color:var(--ink-desc)">${esc(lang === "am" ? (p.detailsAm || p.details) : p.details)}</p>` : ""}
+        <div class="item-actions">
+          <select data-plan-status="${esc(p.id)}" style="padding:.3rem .6rem;border-radius:10px;border:1px solid var(--border);background:var(--surface-soft);font-size:.82rem">
+            <option value="planned" ${p.status === "planned" ? "selected" : ""}>Planned</option>
+            <option value="in-progress" ${p.status === "in-progress" ? "selected" : ""}>In progress</option>
+            <option value="completed" ${p.status === "completed" ? "selected" : ""}>Completed</option>
+          </select>
+          <button type="button" class="btn danger small" data-del-plan="${esc(p.id)}">${tr("Delete", "አጥፋ")}</button>
+        </div>
+      </div>`;
+  }).join("");
+  box.querySelectorAll("[data-plan-status]").forEach(sel => {
+    sel.onchange = async () => {
+      try {
+        await api("/api/admin/plans", { method: "PATCH", body: { id: sel.dataset.planStatus, status: sel.value } });
+        toast(tr("Plan updated", "እቅዱ ተዘምኗል"));
+        await loadPlans();
+      } catch (err) { toast(err.message); }
+    };
+  });
+  box.querySelectorAll("[data-del-plan]").forEach(b => {
+    b.onclick = async () => {
+      try {
+        await api("/api/admin/plans?id=" + encodeURIComponent(b.dataset.delPlan), { method: "DELETE" });
+        toast(tr("Plan deleted", "እቅዱ ተሰርዟል"));
+        await loadPlans();
+      } catch (err) { toast(err.message); }
+    };
+  });
+}
+
+const ETH_MONTHS = [
+  ['Mes', 'መስ'], ['Tik', 'ጥቅ'], ['Hid', 'ኅዳ'], ['Tah', 'ታኅ'],
+  ['Tir', 'ጥር'], ['Yek', 'የካ'], ['Meg', 'መጋ'], ['Mia', 'ሚያ'],
+  ['Gin', 'ግን'], ['Sen', 'ሰኔ'], ['Ham', 'ሐም'], ['Neh', 'ነሐ']
+];
+function currentEthYear() {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+  const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  const j = day + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  const r = (j - 1723856) % 1461;
+  return 4 * Math.floor((j - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+}
+let selectedPayYear = String(currentEthYear());
+if ($("#payYearSel")) {
+  $("#payYearSel").value = selectedPayYear;
+  $("#payYearSel").onchange = () => { selectedPayYear = $("#payYearSel").value; renderMembersAndPayments(); };
+}
+
+function renderMembersAndPayments() {
+  const mBox = $("#memberList");
+  const yr = selectedPayYear || "2019";
+  if (!state.members.length) {
+    mBox.innerHTML = `<p class="panel-sub">${tr("No members registered yet.", "ገና የተመዘገበ አባል የለም።")}</p>`;
+  } else {
+    mBox.innerHTML = state.members.slice().sort((a, b) => Number(Boolean(b.hasAccount)) - Number(Boolean(a.hasAccount))).map(m => {
+      const joinSt = m.joinStatus || (m.verified ? "approved" : "pending");
+      const receipt = m.receiptImage ? `<img class="receipt-thumb" src="${esc(m.receiptImage)}" alt="Membership receipt" onclick="window.open(this.src)">` : "";
+      const mPays = Array.isArray(m.payments) ? m.payments : [];
+      const hasExplicitYear = m.paidMonths && Array.isArray(m.paidMonths[yr]);
+      const paidSet = new Set(hasExplicitYear ? m.paidMonths[yr] : []);
+      if (!hasExplicitYear) {
+        mPays.filter(p => p.year === Number(yr) && p.status === "approved").forEach(p => (p.months || []).forEach(i => paidSet.add(i)));
+      }
+
+      const monthGridHtml = ETH_MONTHS.map((mn, idx) => {
+        const isPaid = paidSet.has(idx);
+        const label = (idx + 1) + " " + (lang === "am" ? mn[1] : mn[0]);
+        return `<button type="button" class="mo-btn ${isPaid ? "paid" : ""}" data-mo-mbr="${esc(m.id)}" data-mo-idx="${idx}" data-mo-paid="${isPaid ? "1" : "0"}" title="${tr("Click to toggle paid/unpaid", "ለመቀየር ይንኩ")}">${isPaid ? "✓ " : ""}${label}</button>`;
+      }).join("");
+
+      const receiptsHtml = mPays.length ? `<div class="member-receipts">${mPays.slice(0, 4).map(p => {
+        const imgSrc = p.receiptImage || safeDataImg(p.thumb);
+        const stCls = p.status === "approved" ? "ok" : p.status === "rejected" ? "bad" : "warn";
+        return `<div class="mini-pay-row">
+          <div style="display:flex;align-items:center;gap:.55rem">
+            ${imgSrc ? `<img class="receipt-thumb" style="width:42px;height:42px" src="${esc(imgSrc)}" alt="Payment receipt" onclick="window.open(this.src)">` : ""}
+            <div class="item-meta">
+              <strong>${Number(p.amount || 0).toLocaleString()} ETB</strong> · ${esc(p.year)} (${(p.months || []).map(x => ETH_MONTHS[x] ? ETH_MONTHS[x][0] : x + 1).join(", ")}) · Txn: ${esc(p.txn || "-")}
+            </div>
+          </div>
+          <div class="item-actions">
+            <span class="pill ${stCls}">${esc(p.status)}</span>
+            ${p.status === "pending" ? `<button type="button" class="btn small" data-pay-act="${esc(p.id)}" data-st="approved" data-ver="true">${tr("Approve", "አጽድቅ")}</button><button type="button" class="btn danger small" data-pay-act="${esc(p.id)}" data-st="rejected" data-ver="false">${tr("Reject", "አትቀበል")}</button>` : ""}
+          </div>
+        </div>`;
+      }).join("")}</div>` : "";
+
+      return `
+      <div class="item-card">
+        <div class="item-top">
+          <div style="display:flex;gap:.75rem;align-items:flex-start">
+            ${receipt}
+            <div>
+              <strong>${esc(m.name)}</strong> ${m.phone ? `· <span class="item-meta">${esc(m.phone)}</span>` : ""}
+              ${m.applicationId ? `<div class="item-meta">${esc(m.applicationId)} ${m.memberNo ? "· " + esc(m.memberNo) : ""} · ${m.firstPaymentAmount ? Number(m.firstPaymentAmount).toLocaleString() + " ETB" : ""} ${m.txn ? "· Txn: " + esc(m.txn) : ""}</div>` : ""}
+              <div class="item-meta">${esc(m.role || "Member")} · ${tr("Paid", "የተከፈለ")}: ${Number(m.totalPaid || 0).toLocaleString()} ETB (${paidSet.size}/12 ${tr("months in " + yr, "ወራት በ" + yr)})</div>
+              <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.25rem">
+                ${m.hasAccount ? `<span class="pill ok">${tr("Account Active", "መለያ አለው")}</span>` : ""}
+                ${m.agreedToRules ? `<span class="pill ok">✓ ${tr("Rules Accepted", "ደንብ ተስማምቷል")}</span>` : ""}
+              </div>
+              ${m.familySummary ? `<p style="font-size:.82rem;color:var(--ink-desc);margin-top:.25rem">${esc(m.familySummary)}</p>` : ""}
+            </div>
+          </div>
+          <span class="pill ${m.verified ? "ok" : joinSt === "rejected" ? "bad" : "warn"}">${m.verified ? tr("Approved Member", "የተረጋገጠ አባል") : joinSt === "rejected" ? tr("Rejected", "አልተቀበለም") : tr("Pending Approval", "በማረጋገጫ ላይ")}</span>
+        </div>
+        ${receiptsHtml}
+        <div class="month-ctrl-wrap">
+          <div class="month-ctrl-label">
+            <span>${tr("Monthly Payment Control (" + yr + " E.C.) — click month to mark Paid / Unpaid", "ወርሃዊ ክፍያ መቆጣጠሪያ (" + yr + " ዓ.ም) — ወር ይንኩ")}</span>
+            <span>${paidSet.size} / 12</span>
+          </div>
+          <div class="month-grid">${monthGridHtml}</div>
+        </div>
+        <div class="item-actions">
+          ${!m.verified ? `<button type="button" class="btn small" data-approve-mbr="${esc(m.id)}">${tr("Approve Membership", "አባልነትን አጽድቅ")}</button>` : ""}
+          ${!m.verified && joinSt !== "rejected" ? `<button type="button" class="btn danger small" data-reject-mbr="${esc(m.id)}">${tr("Reject", "አትቀበል")}</button>` : ""}
+          ${m.verified ? `<button type="button" class="btn ghost small" data-toggle-mbr="${esc(m.id)}" data-next="false">${tr("Remove verification", "ማረጋገጫ አንሳ")}</button>` : ""}
+          <button type="button" class="btn danger small" data-del-mbr="${esc(m.id)}">${tr("Delete", "አጥፋ")}</button>
+        </div>
+      </div>`;
+    }).join("");
+    mBox.querySelectorAll("[data-mo-mbr]").forEach(b => {
+      b.onclick = async () => {
+        const nextPaid = b.dataset.moPaid !== "1";
+        try {
+          await api("/api/admin/members", {
+            method: "PATCH",
+            body: { id: b.dataset.moMbr, toggleMonth: { year: Number(yr), month: Number(b.dataset.moIdx), paid: nextPaid } }
+          });
+          toast(nextPaid ? tr("Month marked Paid", "ወሩ እንደተከፈለ ተመዝግቧል") : tr("Month unmarked", "የወሩ ክፍያ ተነስቷል"));
+          await loadMembers();
+        } catch (err) { toast(err.message); }
+      };
+    });
+    mBox.querySelectorAll("[data-pay-act]").forEach(b => {
+      b.onclick = async () => {
+        try {
+          await api("/api/payments", { method: "PATCH", body: { id: b.dataset.payAct, status: b.dataset.st, verifyMember: b.dataset.ver === "true" } });
+          toast(tr("Payment updated", "ክፍያው ተዘምኗል"));
+          await Promise.all([loadPayments(), loadMembers()]);
+        } catch (err) { toast(err.message); }
+      };
+    });
+    mBox.querySelectorAll("[data-approve-mbr]").forEach(b => {
+      b.onclick = async () => {
+        try {
+          await api("/api/admin/members", { method: "PATCH", body: { id: b.dataset.approveMbr, verified: true, joinStatus: "approved" } });
+          toast(tr("Member approved! Welcome status is now active.", "አባሉ ጸድቋል! የአባልነት ማረጋገጫ ተልኳል።"));
+          await Promise.all([loadMembers(), loadPayments()]);
+        } catch (err) { toast(err.message); }
+      };
+    });
+    mBox.querySelectorAll("[data-reject-mbr]").forEach(b => {
+      b.onclick = async () => {
+        try {
+          await api("/api/admin/members", { method: "PATCH", body: { id: b.dataset.rejectMbr, verified: false, joinStatus: "rejected", note: "Please check your receipt details and resubmit." } });
+          toast(tr("Application rejected", "ማመልከቻው ተመልሷል"));
+          await Promise.all([loadMembers(), loadPayments()]);
+        } catch (err) { toast(err.message); }
+      };
+    });
+    mBox.querySelectorAll("[data-toggle-mbr]").forEach(b => {
+      b.onclick = async () => {
+        try {
+          await api("/api/admin/members", { method: "PATCH", body: { id: b.dataset.toggleMbr, verified: b.dataset.next === "true" } });
+          toast(tr("Member verification updated", "የአባል ማረጋገጫ ተዘምኗል"));
+          await loadMembers();
+        } catch (err) { toast(err.message); }
+      };
+    });
+    mBox.querySelectorAll("[data-del-mbr]").forEach(b => {
+      b.onclick = async () => {
+        try {
+          await api("/api/admin/members?id=" + encodeURIComponent(b.dataset.delMbr), { method: "DELETE" });
+          toast(tr("Member removed", "አባሉ ተወግዷል"));
+          await loadMembers();
+        } catch (err) { toast(err.message); }
+      };
+    });
+  }
+
+  const pBox = $("#payList");
+  const sorted = state.payments.slice().sort((a, b) => {
+    if (a.status === "pending" && b.status !== "pending") return -1;
+    if (b.status === "pending" && a.status !== "pending") return 1;
+    return String(b.createdAt).localeCompare(String(a.createdAt));
+  });
+  if (!sorted.length) {
+    pBox.innerHTML = `<p class="panel-sub">${tr("No payment submissions yet.", "ገና የተላከ ክፍያ የለም።")}</p>`;
+    return;
+  }
+  pBox.innerHTML = sorted.map(p => {
+    const thumb = p.receiptImage || safeDataImg(p.thumb);
+    const stCls = p.status === "approved" ? "ok" : p.status === "rejected" ? "bad" : "warn";
+    return `
+      <div class="item-card">
+        <div class="item-top">
+          <div style="display:flex;gap:.75rem;align-items:flex-start">
+            ${thumb ? `<img class="receipt-thumb" src="${esc(thumb)}" alt="Receipt" onclick="window.open(this.src)">` : ""}
+            <div>
+              <strong>${esc(p.name)}</strong> · <span class="item-meta">${esc(p.phone)}</span>
+              <div class="item-meta">${Number(p.amount || 0).toLocaleString()} ETB · ${esc(p.method)} · Txn: ${esc(p.txn || "-")} · ${esc(p.year)} (${(p.months || []).map(x => x + 1).join(", ")})</div>
+              ${p.no ? `<div class="item-meta">${tr("Receipt", "ደረሰኝ")}: ${esc(p.no)}</div>` : ""}
+            </div>
+          </div>
+          <span class="pill ${stCls}">${esc(p.status)}</span>
+        </div>
+        ${p.status === "pending" ? `
+          <div class="item-actions">
+            <button type="button" class="btn small" data-pay-act="${esc(p.id)}" data-st="approved" data-ver="true">${tr("Approve & Verify Member", "አጽድቅና አባሉን አረጋግጥ")}</button>
+            <button type="button" class="btn ok small" data-pay-act="${esc(p.id)}" data-st="approved" data-ver="false">${tr("Approve Only", "ክፍያውን ብቻ አጽድቅ")}</button>
+            <button type="button" class="btn danger small" data-pay-act="${esc(p.id)}" data-st="rejected" data-ver="false">${tr("Reject", "አትቀበል")}</button>
+          </div>` : ""}
+      </div>`;
+  }).join("");
+  pBox.querySelectorAll("[data-pay-act]").forEach(b => {
+    b.onclick = async () => {
+      try {
+        await api("/api/payments", {
+          method: "PATCH",
+          body: { id: b.dataset.payAct, status: b.dataset.st, verifyMember: b.dataset.ver === "true" }
+        });
+        toast(tr("Payment updated", "ክፍያው ተዘምኗል"));
+        await Promise.all([loadPayments(), loadMembers()]);
+      } catch (err) { toast(err.message); }
+    };
+  });
+}
+
+function renderSiteAndMeeting() {
+  if (!state.site) return;
+  const m = state.site.meeting || {};
+  const c = state.site.contact || {};
+  $("#mtgStatus").value = m.status || "live";
+  $("#mtgPlatform").value = m.platform || "";
+  $("#mtgRoomName").value = m.roomName || "KilaSocietyGeneralAssembly2019";
+  $("#mtgTitle").value = m.title || "";
+  $("#mtgTitleAm").value = m.titleAm || "";
+  $("#mtgSchedule").value = m.schedule || "";
+  $("#mtgHost").value = m.host || "";
+  $("#mtgUrl").value = m.joinUrl || "";
+  $("#mtgPass").value = m.passcode || "";
+  $("#mtgNotes").value = m.notes || "";
+  $("#mtgNotesAm").value = m.notesAm || "";
+  $("#comStatus").value = m.committeeStatus || "live";
+  $("#comSchedule").value = m.committeeSchedule || "";
+  $("#comTitle").value = m.committeeTitle || "";
+  $("#comTitleAm").value = m.committeeTitleAm || "";
+  $("#comNotes").value = m.committeeNotes || "";
+  $("#comNotesAm").value = m.committeeNotesAm || "";
+  $("#chatLocked").checked = Boolean(m.chatLocked);
+
+  $("#sitePhone").value = c.phone || "";
+  $("#siteEmail").value = c.email || "";
+  $("#siteLoc").value = c.location || "";
+  $("#siteLocAm").value = c.locationAm || "";
+  $("#siteTg").value = c.telegramUrl || "";
+}
+
+function renderMessagesAndGmail() {
+  if (state.gmail) {
+    $("#gmUser").value = state.gmail.user || "";
+    $("#gmTo").value = state.gmail.to || "";
+    $("#gmEnabled").checked = Boolean(state.gmail.enabled);
+    $("#gmSavedHint").textContent = state.gmail.hasPassword
+      ? tr("App Password is saved on the server.", "የApp Password በሰርቨሩ ላይ ተቀምጧል።")
+      : tr("No App Password saved yet. Create a 16-character App Password in your Google Account Security settings.", "ገና App Password አልተቀመጠም። በGoogle Account Security ውስጥ ባለ 16 ፊደል App Password ይፍጠሩ።");
+  }
+  const box = $("#msgList");
+  if (!state.messages.length) {
+    box.innerHTML = `<p class="panel-sub">${tr("No calls or comments received yet.", "ገና የደረሰ ጥሪ ወይም አስተያየት የለም።")}</p>`;
+    return;
+  }
+  const adminEmail = (state.gmail && (state.gmail.to || state.gmail.user)) || (state.site && state.site.contact && state.site.contact.email) || "";
+  box.innerHTML = state.messages.map(msg => {
+    const gmBadge = msg.gmailStatus === "sent" ? `<span class="pill ok">Gmail Sent</span>` : msg.gmailStatus === "failed" ? `<span class="pill bad" title="${esc(msg.gmailError)}">Gmail Failed</span>` : `<span class="pill muted">Local Inbox</span>`;
+    const stBadge = `<span class="pill ${msg.status === "new" ? "warn" : "ok"}">${esc(msg.status)}</span>`;
+    const subject = encodeURIComponent(`[Kila Society] ${msg.requestType} from ${msg.name}`);
+    const body = encodeURIComponent(`Name: ${msg.name}\nPhone: ${msg.phone}\nEmail: ${msg.email || "-"}\nType: ${msg.requestType}\n\nMessage:\n${msg.message}`);
+    const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(msg.email || adminEmail)}&su=${subject}&body=${body}`;
+    return `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <strong>${esc(msg.name)}</strong> · <span class="item-meta">${esc(msg.requestType.toUpperCase())} · ${esc(msg.phone || msg.email || "")}</span>
+            <div class="item-meta">${new Date(msg.createdAt).toLocaleString()} ${msg.email ? "· " + esc(msg.email) : ""}</div>
+          </div>
+          <div class="item-actions">${stBadge}${gmBadge}</div>
+        </div>
+        <p style="font-size:.92rem;color:var(--ink-desc)">${esc(msg.message)}</p>
+        <div class="item-actions">
+          ${msg.phone ? `<a class="btn ghost small" href="tel:${esc(msg.phone)}">📞 ${tr("Call", "ደውል")}</a>` : ""}
+          <a class="btn ghost small" href="${gmailComposeUrl}" target="_blank" rel="noopener">✉ ${tr("Open in Gmail", "በGmail ክፈት")}</a>
+          ${msg.status !== "called" ? `<button type="button" class="btn small" data-msg-st="${esc(msg.id)}" data-val="called">${tr("Mark Called", "ተደውሏል")}</button>` : ""}
+          ${msg.status !== "replied" ? `<button type="button" class="btn ok small" data-msg-st="${esc(msg.id)}" data-val="replied">${tr("Mark Replied", "ተመልሷል")}</button>` : ""}
+          <button type="button" class="btn danger small" data-del-msg="${esc(msg.id)}">${tr("Delete", "አጥፋ")}</button>
+        </div>
+      </div>`;
+  }).join("");
+  box.querySelectorAll("[data-msg-st]").forEach(b => {
+    b.onclick = async () => {
+      try {
+        await api("/api/admin/messages", { method: "PATCH", body: { id: b.dataset.msgSt, status: b.dataset.val } });
+        toast(tr("Status updated", "ሁኔታው ተዘምኗል"));
+        await loadMessages();
+      } catch (err) { toast(err.message); }
+    };
+  });
+  box.querySelectorAll("[data-del-msg]").forEach(b => {
+    b.onclick = async () => {
+      try {
+        await api("/api/admin/messages?id=" + encodeURIComponent(b.dataset.delMsg), { method: "DELETE" });
+        toast(tr("Message deleted", "መልዕክቱ ተሰርዟል"));
+        await loadMessages();
+      } catch (err) { toast(err.message); }
+    };
+  });
+}
+
+function renderAnnouncements() {
+  const box = $("#annList");
+  if (!box) return;
+  if (!state.announcements.length) {
+    box.innerHTML = `<p class="panel-sub">${tr("No announcements posted yet.", "ገና ምንም ማስታወቂያ አልተለጠፈም።")}</p>`;
+    return;
+  }
+  box.innerHTML = state.announcements.map(a => `
+    <div class="item-card">
+      <div class="item-top">
+        <div>
+          <strong>${esc(lang === "am" ? (a.titleAm || a.title) : a.title)}</strong>
+          <div class="item-meta">${esc(a.category || "general")} · ${esc(a.eventDate || "")} ${a.location ? "· " + esc(a.location) : ""}</div>
+        </div>
+        <div class="item-actions">
+          ${a.pinned ? `<span class="pill ok">📌 ${tr("Pinned", "ተሰቅሏል")}</span>` : ""}
+          <span class="pill ${a.category === "urgent" ? "bad" : "muted"}">${esc(a.category || "general")}</span>
+        </div>
+      </div>
+      <p style="font-size:.9rem;color:var(--ink-desc)">${esc(lang === "am" ? (a.bodyAm || a.body) : a.body)}</p>
+      <div class="item-actions">
+        <button type="button" class="btn ghost small" data-pin-ann="${esc(a.id)}" data-next="${a.pinned ? "false" : "true"}">${a.pinned ? tr("Unpin", "አውርድ") : tr("Pin to top", "ከላይ ስቀል")}</button>
+        <button type="button" class="btn danger small" data-del-ann="${esc(a.id)}">${tr("Delete", "አጥፋ")}</button>
+      </div>
+    </div>
+  `).join("");
+  box.querySelectorAll("[data-pin-ann]").forEach(b => {
+    b.onclick = async () => {
+      try {
+        await api("/api/admin/announcements", { method: "PATCH", body: { id: b.dataset.pinAnn, pinned: b.dataset.next === "true" } });
+        toast(tr("Announcement updated", "ማስታወቂያው ተዘምኗል"));
+        await loadAnnouncements();
+      } catch (err) { toast(err.message); }
+    };
+  });
+  box.querySelectorAll("[data-del-ann]").forEach(b => {
+    b.onclick = async () => {
+      try {
+        await api("/api/admin/announcements?id=" + encodeURIComponent(b.dataset.delAnn), { method: "DELETE" });
+        toast(tr("Announcement deleted", "ማስታወቂያው ተሰርዟል"));
+        await loadAnnouncements();
+      } catch (err) { toast(err.message); }
+    };
+  });
+}
+
+function renderCached() {
+  updateKPIs();
+  renderMemories();
+  renderPlans();
+  renderAnnouncements();
+  renderMembersAndPayments();
+  renderSiteAndMeeting();
+  renderMessagesAndGmail();
+}
+
+async function loadMemories() { state.memories = await api("/api/memories"); updateKPIs(); renderMemories(); }
+async function loadPlans() { state.plans = await api("/api/plans"); updateKPIs(); renderPlans(); }
+async function loadAnnouncements() { state.announcements = await api("/api/announcements"); renderAnnouncements(); }
+async function loadMembers() { const d = await api("/api/admin/members"); state.members = d.members || []; updateKPIs(); renderMembersAndPayments(); }
+async function loadPayments() { const d = await api("/api/payments"); state.payments = d.payments || []; updateKPIs(); renderMembersAndPayments(); }
+async function loadSite() { state.site = await api("/api/site"); renderSiteAndMeeting(); }
+async function loadMessages() { const d = await api("/api/admin/messages"); state.messages = d.messages || []; state.gmail = d.gmail || null; updateKPIs(); renderMessagesAndGmail(); }
+async function loadAll() {
+  const jobs = [];
+  if (isAdminRole) jobs.push(loadMemories(), loadPlans(), loadAnnouncements(), loadSite(), loadMessages(), loadStaff());
+  if (isAdminRole || myRoles.includes("members")) jobs.push(loadMembers());
+  if (isAdminRole || myRoles.includes("payments")) jobs.push(loadPayments());
+  await Promise.all(jobs);
+}
+$("#refreshAllBtn").onclick = () => loadAll().then(() => toast(tr("Refreshed", "ታድሷል"))).catch(e => toast(e.message));
+
+/* Image compress helper for fast upload */
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", 0.88));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Form Handlers */
+$("#memFile").onchange = async () => {
+  const f = $("#memFile").files[0];
+  if (!f) { uploadDataUrl = ""; $("#memPreviewBox").hidden = true; return; }
+  try {
+    uploadDataUrl = await compressImage(f);
+    $("#memPreviewImg").src = uploadDataUrl;
+    $("#memPreviewBox").hidden = false;
+    $("#memErr").textContent = "";
+  } catch (err) {
+    uploadDataUrl = "";
+    $("#memPreviewBox").hidden = true;
+    $("#memErr").textContent = err.message;
+  }
+};
+
+$("#memForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#memErr").textContent = "";
+  if (!uploadDataUrl) { $("#memErr").textContent = tr("Please choose an image file.", "እባክዎ ፎቶ ይምረጡ።"); return; }
+  const btn = $("#memSubmit");
+  btn.disabled = true;
+  try {
+    await api("/api/admin/memories", {
+      method: "POST",
+      body: {
+        title: $("#memTitle").value.trim(),
+        titleAm: $("#memTitleAm").value.trim(),
+        category: $("#memCat").value,
+        date: $("#memDate").value.trim(),
+        caption: $("#memCaption").value.trim(),
+        captionAm: $("#memCaptionAm").value.trim(),
+        imageData: uploadDataUrl
+      }
+    });
+    $("#memForm").reset();
+    $("#memDate").value = "2019 E.C.";
+    uploadDataUrl = "";
+    $("#memPreviewBox").hidden = true;
+    toast(tr("Photo uploaded to Memories!", "ፎቶው ወደ ትዝታዎች ተጭኗል!"));
+    await loadMemories();
+  } catch (err) {
+    $("#memErr").textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("#planForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#planErr").textContent = "";
+  try {
+    await api("/api/admin/plans", {
+      method: "POST",
+      body: {
+        title: $("#planTitle").value.trim(),
+        titleAm: $("#planTitleAm").value.trim(),
+        date: $("#planDate").value.trim(),
+        status: $("#planStatus").value,
+        details: $("#planDetails").value.trim(),
+        detailsAm: $("#planDetailsAm").value.trim()
+      }
+    });
+    $("#planForm").reset();
+    toast(tr("Plan added!", "እቅዱ ተጨምሯል!"));
+    await loadPlans();
+  } catch (err) {
+    $("#planErr").textContent = err.message;
+  }
+};
+
+$("#memberForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/admin/members", {
+      method: "POST",
+      body: {
+        name: $("#mbrName").value.trim(),
+        phone: $("#mbrPhone").value.trim(),
+        role: $("#mbrRole").value.trim(),
+        note: $("#mbrNote").value.trim(),
+        verified: $("#mbrVerified").checked
+      }
+    });
+    $("#memberForm").reset();
+    $("#mbrRole").value = "Member";
+    $("#mbrVerified").checked = true;
+    toast(tr("Member added!", "አባሉ ተመዝግቧል!"));
+    await loadMembers();
+  } catch (err) { toast(err.message); }
+};
+
+$("#meetingForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#mtgErr").textContent = "";
+  try {
+    await api("/api/admin/meeting", {
+      method: "POST",
+      body: {
+        status: $("#mtgStatus").value,
+        platform: $("#mtgPlatform").value.trim(),
+        roomName: $("#mtgRoomName").value.trim(),
+        title: $("#mtgTitle").value.trim(),
+        titleAm: $("#mtgTitleAm").value.trim(),
+        schedule: $("#mtgSchedule").value.trim(),
+        host: $("#mtgHost").value.trim(),
+        joinUrl: $("#mtgUrl").value.trim(),
+        passcode: $("#mtgPass").value.trim(),
+        notes: $("#mtgNotes").value.trim(),
+        notesAm: $("#mtgNotesAm").value.trim(),
+        committeeStatus: $("#comStatus").value,
+        committeeSchedule: $("#comSchedule").value.trim(),
+        committeeTitle: $("#comTitle").value.trim(),
+        committeeTitleAm: $("#comTitleAm").value.trim(),
+        committeeNotes: $("#comNotes").value.trim(),
+        committeeNotesAm: $("#comNotesAm").value.trim(),
+        chatLocked: $("#chatLocked").checked
+      }
+    });
+    toast(tr("Meeting controls updated!", "የስብሰባ መረጃ ተዘምኗል!"));
+    await loadSite();
+  } catch (err) { $("#mtgErr").textContent = err.message; }
+};
+
+$("#siteForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#siteErr").textContent = "";
+  try {
+    await api("/api/admin/site", {
+      method: "POST",
+      body: {
+        phone: $("#sitePhone").value.trim(),
+        email: $("#siteEmail").value.trim(),
+        location: $("#siteLoc").value.trim(),
+        locationAm: $("#siteLocAm").value.trim(),
+        telegramUrl: $("#siteTg").value.trim()
+      }
+    });
+    toast(tr("Public contact info saved!", "የማህበሩ አድራሻ ተቀምጧል!"));
+    await loadSite();
+  } catch (err) { $("#siteErr").textContent = err.message; }
+};
+
+$("#gmailForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#gmErr").textContent = "";
+  try {
+    const res = await api("/api/admin/gmail", {
+      method: "POST",
+      body: {
+        user: $("#gmUser").value.trim(),
+        to: $("#gmTo").value.trim(),
+        appPassword: $("#gmPass").value.trim(),
+        enabled: $("#gmEnabled").checked
+      }
+    });
+    state.gmail = res.gmail;
+    $("#gmPass").value = "";
+    renderMessagesAndGmail();
+    toast(tr("Gmail settings saved!", "የGmail ቅንብር ተቀምጧል!"));
+  } catch (err) { $("#gmErr").textContent = err.message; }
+};
+
+$("#gmTestBtn").onclick = async () => {
+  $("#gmErr").textContent = "";
+  $("#gmTestBtn").disabled = true;
+  try {
+    await api("/api/admin/gmail/test", {
+      method: "POST",
+      body: {
+        user: $("#gmUser").value.trim(),
+        to: $("#gmTo").value.trim(),
+        appPassword: $("#gmPass").value.trim()
+      }
+    });
+    toast(tr("Test email sent to Gmail!", "የሙከራ ኢሜይል ወደ Gmail ተልኳል!"));
+  } catch (err) {
+    $("#gmErr").textContent = err.message;
+  } finally {
+    $("#gmTestBtn").disabled = false;
+  }
+};
+
+$("#annForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#annErr").textContent = "";
+  try {
+    await api("/api/admin/announcements", {
+      method: "POST",
+      body: {
+        title: $("#annTitle").value.trim(),
+        titleAm: $("#annTitleAm").value.trim(),
+        category: $("#annCat").value,
+        eventDate: $("#annDate").value.trim(),
+        location: $("#annLoc").value.trim(),
+        locationAm: $("#annLocAm").value.trim(),
+        body: $("#annBody").value.trim(),
+        bodyAm: $("#annBodyAm").value.trim(),
+        pinned: $("#annPinned").checked
+      }
+    });
+    $("#annForm").reset();
+    $("#annDate").value = "2019 E.C.";
+    toast(tr("Announcement published!", "ማስታወቂያው ተለጥፏል!"));
+    await loadAnnouncements();
+  } catch (err) {
+    $("#annErr").textContent = err.message;
+  }
+};
+
+/* ===== Roles, how-to guide and staff accounts ===== */
+let myRoles = ["payments", "members"], isAdminRole = true;
+function applyRoles(me) {
+  isAdminRole = me.role !== "staff"; myRoles = me.roles || [];
+  const ok = t => isAdminRole || myRoles.includes(t);
+  document.querySelectorAll(".tab-btn").forEach(b => { b.hidden = !(["members", "payments"].includes(b.dataset.tab) ? ok(b.dataset.tab) : isAdminRole); });
+  const first = [...document.querySelectorAll(".tab-btn")].find(b => !b.hidden);
+  if (first) first.click();
+}
+const HOWTO = {
+  memories: [["Choose a photo.", "ፎቶ ይምረጡ።"], ["Write a short title and story.", "አጭር ርዕስና ታሪክ ይጻፉ።"], ["Press Upload. It appears on the website.", "'ጫን' ይጫኑ። በድረ-ገጹ ላይ ይታያል።"]],
+  plans: [["Write the plan and its date.", "እቅዱንና ቀኑን ይጻፉ።"], ["Press Add.", "'ጨምር' ይጫኑ።"], ["It shows on the website under Plans.", "በድረ-ገጹ ላይ ይታያል።"]],
+  members: [["New members appear here after they join.", "አዲስ አባላት ሲመዘገቡ እዚህ ይታያሉ።"], ["Check the name and phone, then Approve or Reject.", "ስሙንና ስልኩን አይተው አጽድቁ ወይም አትቀበሉ።"], ["Use Add Member to register someone by hand.", "በእጅ ለመመዝገብ 'አባል ጨምር' ይጠቀሙ።"]],
+  payments: [["Members send their monthly payment from the payment page.", "አባላት ወርሃዊ ክፍያቸውን ከክፍያ ገጽ ይልካሉ።"], ["Check the receipt, then Approve or Reject.", "ደረሰኙን አይተው አጽድቁ ወይም አትቀበሉ።"], ["Approved months show on the member's record.", "የጸደቁ ወራት በአባሉ መዝገብ ላይ ይታያሉ።"]],
+  meeting: [["Set the meeting to Live when it starts.", "ስብሰባ ሲጀምር 'ቀጥታ' ያድርጉ።"], ["Lock chat if you need quiet.", "ጸጥታ ከፈለጉ ውይይቱን ይቆልፉ።"], ["Only admins can join the committee meeting.", "የኮሚቴ ስብሰባ የሚገቡት አስተዳዳሪዎች ብቻ ናቸው።"]],
+  inbox: [["Messages from the contact form appear here.", "ከእውቂያ ገጽ የመጡ መልዕክቶች እዚህ ይታያሉ።"], ["Mark them done after you answer.", "ከመለሱ በኋላ እንደተጠናቀቀ ምልክት ያድርጉ።"], ["Gmail setup is optional.", "Gmail ማዋቀር አማራጭ ነው።"]],
+  announcements: [["Write a title and message.", "ርዕስና መልዕክት ይጻፉ።"], ["Press Post.", "'ለጥፍ' ይጫኑ።"], ["It appears on the website for all members.", "ለሁሉም አባላት በድረ-ገጹ ላይ ይታያል።"]],
+  staff: [["Enter a name, username and password (8+ characters).", "ስም፣ የተጠቃሚ ስም እና የይለፍ ቃል (8+ ቁምፊ) ያስገቡ።"], ["Tick what they may do: payments, members, or both.", "የሚችሉትን ይምረጡ፦ ክፍያ፣ አባላት ወይም ሁለቱንም።"], ["Staff sign in on this same page and see only their own tabs.", "ሠራተኞች በዚሁ ገጽ ይገባሉ፤ የራሳቸውን ክፍል ብቻ ያያሉ።"], ["To stop access, press Disable or Remove.", "መዳረሻ ለማቆም 'አሰናክል' ወይም 'አስወግድ' ይጫኑ።"]]
+};
+function showHowto() {
+  $("#howtoTitle").textContent = tr("How this section works", "ይህ ክፍል እንዴት ይሠራል");
+  $("#howtoSteps").innerHTML = (HOWTO[activeTab] || []).map(x => `<li>${esc(tr(x[0], x[1]))}</li>`).join("");
+}
+state.staff = [];
+async function loadStaff() { const d = await api("/api/admin/staff"); state.staff = d.staff || []; renderStaff(); }
+function renderStaff() {
+  $("#staffList").innerHTML = state.staff.length ? state.staff.map(s => `
+    <div style="border:1px solid var(--border);border-radius:14px;padding:.8rem;display:grid;gap:.5rem">
+      <div><strong>${esc(s.name)}</strong> · ${esc(s.username)} ${s.active === false ? `<em>(${tr("disabled", "ታግዷል")})</em>` : ""}</div>
+      <div>${["payments", "members"].map(r => `<label class="check-row"><input type="checkbox" data-role="${r}" data-id="${esc(s.id)}" ${(s.roles || []).includes(r) ? "checked" : ""}> <span>${r === "payments" ? tr("Payments", "ክፍያዎች") : tr("Members", "አባላት")}</span></label>`).join("")}</div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+        <button type="button" class="btn ghost small" data-pw="${esc(s.id)}">${tr("Reset password", "የይለፍ ቃል ቀይር")}</button>
+        <button type="button" class="btn ghost small" data-act="${esc(s.id)}" data-next="${s.active === false}">${s.active === false ? tr("Enable", "አንቃ") : tr("Disable", "አሰናክል")}</button>
+        <button type="button" class="btn ghost small" data-del="${esc(s.id)}">${tr("Remove", "አስወግድ")}</button>
+      </div>
+    </div>`).join("") : `<p class="panel-sub">${tr("No staff yet.", "ገና ሠራተኛ የለም።")}</p>`;
+}
+async function staffCall(method, body, q = "") {
+  try { const d = await api("/api/admin/staff" + q, { method, body }); state.staff = d.staff || []; renderStaff(); return true; }
+  catch (e) { toast(e.message); renderStaff(); return false; }
+}
+$("#staffList").onclick = async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.pw) { const p = prompt(tr("New password (8+ characters):", "አዲስ የይለፍ ቃል (8+ ቁምፊ)፦")); if (p) await staffCall("PATCH", { id: b.dataset.pw, password: p }) && toast(tr("Password changed", "የይለፍ ቃል ተቀይሯል")); }
+  if (b.dataset.act) await staffCall("PATCH", { id: b.dataset.act, active: b.dataset.next === "true" });
+  if (b.dataset.del && confirm(tr("Remove this staff account?", "ይህ የሠራተኛ መለያ ይወገድ?"))) await staffCall("DELETE", undefined, "?id=" + encodeURIComponent(b.dataset.del));
+};
+$("#staffList").onchange = async (e) => {
+  const c = e.target.closest("input[data-role]"); if (!c) return;
+  const roles = [...document.querySelectorAll(`#staffList input[data-id="${c.dataset.id}"]:checked`)].map(x => x.dataset.role);
+  await staffCall("PATCH", { id: c.dataset.id, roles });
+};
+$("#staffForm").onsubmit = async (e) => {
+  e.preventDefault(); $("#stErr").textContent = "";
+  const roles = [...document.querySelectorAll(".stRole:checked")].map(x => x.value);
+  if (!roles.length) { $("#stErr").textContent = tr("Tick at least one role.", "ቢያንስ አንድ ኃላፊነት ይምረጡ።"); return; }
+  try {
+    const d = await api("/api/admin/staff", { method: "POST", body: { name: $("#stName").value.trim(), username: $("#stUser").value.trim(), password: $("#stPass").value, roles } });
+    state.staff = d.staff || []; renderStaff(); $("#staffForm").reset(); toast(tr("Staff account added", "የሠራተኛ መለያ ተጨምሯል"));
+  } catch (err) { $("#stErr").textContent = err.message; }
+};
+showHowto();
+
+/* Boot: check saved session token */
+(async function init() {
+  if (!token) { setAuthState(false); return; }
+  try {
+    const me = await api("/api/admin/me");
+    setAuthState(true);
+    applyRoles(me);
+    await loadAll();
+  } catch {
+    setAuthState(false);
+  }
+})();
+</script>
+<script src="password-toggle.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "meeting": {
+    "status": "scheduled",
+    "platform": "Built-in WebRTC",
+    "roomName": "KilaSocietyGeneralAssembly2019",
+    "title": "All Members Monthly Assembly",
+    "titleAm": "የሁሉም አባላት ወርሃዊ ጠቅላላ ስብሰባ",
+    "schedule": "Last Sunday of the Ethiopian Month · 4:00 PM EAT",
+    "host": "Kila Society Admin",
+    "joinUrl": "",
+    "passcode": "",
+    "notes": "Join voice, video, or live text chat with all Kila Society members.",
+    "notesAm": "ከሁሉም የኪላ ማህበር አባላት ጋር በድምፅ፣ በቪዲዮ እና በጽሑፍ ውይይት ይሳተፉ።",
+    "committeeStatus": "live",
+    "committeeTitle": "Executive Committee Conference",
+    "committeeTitleAm": "የሥራ አስፈጻሚ ኮሚቴ ስብሰባ",
+    "committeeSchedule": "Weekly Committee Check-in",
+    "committeeNotes": "Private peer-to-peer WebRTC voice and video room for committee members.",
+    "committeeNotesAm": "ለኮሚቴ አባላት የተዘጋጀ ቀጥተኛ የድምፅና የቪዲዮ ስብሰባ መድረክ።",
+    "chatLocked": false,
+    "updatedAt": "2026-12-18T23:57:45.217Z"
+  }
+}

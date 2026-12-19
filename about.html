@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | Kila Society</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500&family=Karla:wght@400;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="logo.jpg" type="image/jpeg">
+  <style>
+    @property --header-fill { syntax: "<number>"; inherits: true; initial-value: 0; }
+    @property --wm-x { syntax: "<percentage>"; inherits: false; initial-value: 24%; }
+    @property --wm-y { syntax: "<percentage>"; inherits: false; initial-value: 36%; }
+
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #e7fbc3;
+      --surface-soft: #f3fde3;
+      --ink: #0f131f;
+      --ink-desc: #2e3857;
+      --ink-muted: #6a6c73;
+      --ink-hover: #7c88ab;
+      --border: rgba(15, 19, 31, 0.16);
+      --lime-50: #f9fef1;
+      --lime-100: #f3fde3;
+      --lime-200: #e7fbc3;
+      --lime-300: #d6f1a7;
+      --lime-400: #bde37a;
+      --lime-500: #c4ee78;
+      --header-fill: 0;
+      --header-bg: rgba(231, 251, 195, 0.82);
+      --cream-start: #f9fef1;
+      --cream-mid: #d6f1a7;
+      --cream-end: #c4ee78;
+      --gutter: clamp(1rem, 3.2vw, 2.5rem);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-wipe: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #101114;
+      --surface: #181d15;
+      --surface-soft: #1d2419;
+      --ink: #ffffff;
+      --ink-desc: #cacbce;
+      --ink-muted: #a6a8ad;
+      --ink-hover: #d6f1a7;
+      --border: rgba(255, 255, 255, 0.15);
+      --header-bg: rgba(16, 17, 20, 0.80);
+      --cream-start: #f9fef1;
+      --cream-mid: #d6f1a7;
+      --cream-end: #bde37a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "DM Sans", Karla, "Noto Sans Ethiopic", system-ui, sans-serif;
+      line-height: 1.6;
+      max-width: 100%;
+      overflow-x: clip;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    main, section, footer { overflow-x: clip; }
+    :lang(am) body, :lang(am) h1, :lang(am) h2, :lang(am) .brand, :lang(am) .footer-wordmark {
+      font-family: "Noto Sans Ethiopic", "DM Sans", sans-serif;
+      letter-spacing: 0 !important;
+    }
+    :lang(am) .hero h1 { font-size: clamp(2.15rem, 8vw, 4.5rem); line-height: 1.12; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; }
+    .wrap { width: 100%; padding-inline: var(--gutter); margin-inline: auto; }
+    .container-narrow { width: min(1240px, 100%); margin-inline: auto; }
+
+    header nav.wrap {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: color-mix(in srgb, var(--header-bg) calc(var(--header-fill) * 100%), transparent);
+      backdrop-filter: blur(calc(var(--header-fill) * 12px)) saturate(calc(1 + var(--header-fill) * 0.4));
+      -webkit-backdrop-filter: blur(calc(var(--header-fill) * 12px)) saturate(calc(1 + var(--header-fill) * 0.4));
+      border-bottom: 1px solid color-mix(in srgb, var(--border) calc(var(--header-fill) * 100%), transparent);
+      transition: --header-fill 0.5s ease;
+    }
+    body.is-scrolled { --header-fill: 1; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: "Outfit", "DM Sans", "Noto Sans Ethiopic", sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .brand span { overflow: hidden; text-overflow: ellipsis; }
+    .brand img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+
+    .nav-right { display: flex; align-items: center; gap: clamp(0.65rem, 1.8vw, 1.5rem); }
+    .nav-links { display: flex; align-items: center; gap: clamp(0.85rem, 1.8vw, 1.6rem); }
+    .nav-links a { font-size: 0.92rem; font-weight: 500; white-space: nowrap; transition: color 0.25s ease; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink-hover); }
+    .nav-links a.active { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+    .nav-utils { display: flex; align-items: center; gap: 0.6rem; }
+    #lang, #theme {
+      position: fixed; bottom: clamp(1rem, 2.2vw, 1.75rem); z-index: 45;
+      width: 58px; height: 58px; border: 0; border-radius: 50%;
+      display: grid; place-items: center; padding: 0;
+      background: radial-gradient(circle at 30% 26%, var(--lime-50), var(--lime-200) 48%, var(--lime-400));
+      box-shadow: 0 10px 28px rgba(15, 19, 31, 0.14), inset 0 -3px 8px rgba(15, 19, 31, 0.08);
+      color: #0f131f; cursor: pointer;
+      transition: transform 0.4s var(--ease-spring), box-shadow 0.3s ease;
+    }
+    #lang { right: clamp(1rem, 2.2vw, 1.75rem); font-size: 0.68rem; font-weight: 700; }
+    #theme { left: clamp(1rem, 2.2vw, 1.75rem); font-size: 1.35rem; }
+    #lang:hover, #theme:hover { transform: translateY(-8%) scale(1.06); box-shadow: 0 16px 34px rgba(15, 19, 31, 0.18); }
+    .back-button {
+      position: fixed; left: 50%; bottom: clamp(1rem, 2.2vw, 1.75rem); z-index: 44;
+      transform: translateX(-50%); border: 1px solid var(--border); border-radius: 999px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--ink);
+      padding: 0.55rem 1rem; font-size: 0.85rem; font-weight: 600; white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(15, 19, 31, 0.12); cursor: pointer; backdrop-filter: blur(10px);
+      transition: transform 0.25s var(--ease-spring), background-color 0.25s ease;
+    }
+    .back-button:hover { transform: translate(-50%, -2px); background: var(--surface-soft); }
+
+    .nav-join {
+      display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.95rem;
+      font-size: 0.85rem; font-weight: 600; border-radius: 99px;
+      background: var(--lime-200); color: #0f131f; white-space: nowrap;
+    }
+
+    .menu-btn {
+      display: none; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 6px;
+      background: transparent; cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    }
+    .menu-btn span { display: block; width: 18px; height: 1.5px; background: var(--ink); }
+    .mobile-drawer {
+      position: fixed; inset: 0; height: 100dvh; z-index: 39; background: var(--bg);
+      padding: 5.5rem var(--gutter) 2.25rem;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; overflow-y: auto;
+      opacity: 0; pointer-events: none; transform: translateY(-10px); transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .mobile-drawer.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .mobile-drawer-links { display: flex; flex-direction: column; gap: 1.15rem; }
+    .mobile-drawer-links a { font-size: clamp(1.45rem, 6vw, 1.85rem); font-weight: 700; letter-spacing: -0.02em; }
+    .wipe-hover {
+      display: inline-flex; align-items: center; justify-content: center; padding: 0.85rem 1.5rem;
+      border-radius: 8px; font-weight: 600; background: var(--lime-200); color: #0f131f;
+    }
+
+    .highlight-badge {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #0f131f;
+      background: linear-gradient(90deg, var(--lime-200), var(--lime-500));
+      margin-bottom: 1.15rem;
+    }
+    :root[data-theme="dark"] .highlight-badge { background: linear-gradient(90deg, var(--lime-100), var(--lime-300)); }
+
+    .hero {
+      position: relative;
+      min-height: 54svh;
+      display: grid;
+      align-items: center;
+      padding-top: calc(64px + 4rem);
+      padding-bottom: 3.5rem;
+      overflow: hidden;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      margin-bottom: 1.25rem;
+    }
+    :root[data-theme="dark"] .hero h1 { color: var(--lime-50); }
+    .hero p { max-width: 52ch; font-size: clamp(1.05rem, 1.8vw, 1.35rem); color: var(--ink-desc); }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, var(--lime-50) 0%, var(--lime-200) 48%, var(--lime-400) 100%);
+      pointer-events: none;
+      right: 6%; top: 26%;
+      width: clamp(120px, 16vw, 220px); aspect-ratio: 1;
+      animation: orb-float 7s ease-in-out infinite alternate;
+    }
+    :root[data-theme="dark"] .orb {
+      background: radial-gradient(circle at 32% 28%, rgba(214, 241, 167, 0.35) 0%, rgba(189, 227, 122, 0.14) 65%, transparent 100%);
+    }
+    @keyframes orb-float {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-14px); }
+    }
+
+    main { padding-block: 2.5rem 5rem; }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 1.25rem;
+    }
+    .story, .values {
+      padding: clamp(1.75rem, 4vw, 3rem);
+      border-radius: 0;
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+    .story { grid-row: span 2; background: var(--surface-soft); }
+    h2 { margin-bottom: 1rem; font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing: -0.02em; }
+    .story p, .values p { color: var(--ink-desc); font-size: 1.05rem; }
+    p + p { margin-top: 1rem; }
+
+    .values ul { list-style: none; display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+    .values li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.95rem 1.15rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .pill-num {
+      padding: 0.15rem 0.55rem;
+      border-radius: 99px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+    }
+    :root[data-theme="dark"] .pill-num { background: var(--lime-300); color: #0f131f; }
+
+    footer {
+      margin-top: clamp(4rem, 10vw, 8rem);
+      border-top: 1px solid var(--border);
+      padding-top: 2.5rem;
+      overflow: hidden;
+    }
+    .footer-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+    .footer-wordmark-wrap { position: relative; padding-bottom: 1.25rem; user-select: none; }
+    .footer-wordmark {
+      display: block; width: 100%; padding-inline: 0.25rem; text-align: center;
+      font-family: "Outfit", "DM Sans", "Noto Sans Ethiopic", sans-serif;
+      font-size: clamp(2rem, 7.2vw, 5.5rem); font-weight: 800; line-height: 0.96; letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: radial-gradient(circle at var(--wm-x) var(--wm-y), var(--cream-start) 0%, var(--cream-mid) 45%, var(--cream-end) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: wm-drift 18s ease-in-out infinite alternate;
+    }
+    :lang(am) .footer-wordmark { font-size: clamp(2rem, 6.8vw, 5rem); }
+    @keyframes wm-drift {
+      0% { --wm-x: 18%; --wm-y: 30%; }
+      50% { --wm-x: 55%; --wm-y: 65%; }
+      100% { --wm-x: 84%; --wm-y: 32%; }
+    }
+
+
+    /* Added history and purpose presentation only */
+    .history-story { position: relative; }
+    .history-copy { display: grid; gap: 1.05rem; }
+    .history-copy p {
+      position: relative;
+      padding: 0.25rem 0 0.25rem 1.15rem;
+      border-left: 3px solid var(--lime-400);
+      line-height: 1.95;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+    .story-cta {
+      margin-top: 1.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.78rem 1.35rem;
+      border-radius: 8px;
+      background: var(--lime-200);
+      color: #0f131f;
+      font-weight: 700;
+      font-size: 0.94rem;
+      transition: transform 0.25s var(--ease-spring), background-color 0.25s ease;
+    }
+    .story-cta:hover { transform: translateY(-2px); background: var(--lime-500); }
+    .history-copy strong { color: var(--ink); font-weight: 700; }
+    .history-copy em { color: var(--ink); font-style: normal; font-weight: 700; }
+    .current-status { align-self: start; }
+    .current-status .highlight-badge { margin-bottom: 0.8rem; }
+    .current-status h2 { line-height: 1.45; }
+    .current-status p { line-height: 1.9; text-align: justify; }
+    .purpose-divider {
+      height: 1px;
+      margin: 1.5rem 0;
+      background: var(--border);
+    }
+    .closing-quote {
+      display: inline-block;
+      margin-top: 0.35rem;
+      color: var(--ink);
+      font-size: 1.15em;
+      font-weight: 800;
+      background: linear-gradient(transparent 58%, var(--lime-300) 58%);
+    }
+    :root[data-theme="dark"] .history-copy strong,
+    :root[data-theme="dark"] .history-copy em,
+    :root[data-theme="dark"] .closing-quote { color: var(--lime-100); }
+    @media (max-width: 520px) {
+      .history-copy p { padding-left: 0.8rem; text-align: start; }
+      .current-status p { text-align: start; }
+    }
+
+    @media (max-width: 1080px) {
+      .nav-links { gap: 0.95rem; }
+    }
+
+    @media (max-width: 820px) {
+      .nav-links, .nav-join { display: none; }
+      .menu-btn { display: flex; }
+      .hero { min-height: auto; padding-top: calc(64px + 2.5rem); padding-bottom: 2rem; }
+      .hero h1 { font-size: clamp(2.35rem, 9.5vw, 4.5rem); }
+      .about-grid { grid-template-columns: 1fr; }
+      .story { grid-row: auto; }
+      .orb { width: 105px; right: -20px; top: 18%; opacity: 0.32; }
+    }
+
+    @media (max-width: 520px) {
+      .nav-utils { gap: 0.4rem; }
+      .story, .values { padding: 1.4rem; }
+      #lang, #theme { width: 50px; height: 50px; bottom: 0.9rem; }
+      #lang { right: 0.9rem; font-size: 0.62rem; }
+      #theme { left: 0.9rem; font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Primary">
+      <a class="brand" href="index.html">
+        <img src="logo.jpg" alt="">
+        <span data-am="ኪላ ማህበር">Kila Society</span>
+      </a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="index.html" data-am="መነሻ">Home</a>
+          <a href="index.html#plans" data-am="እቅዶች">Plans</a>
+          <a href="index.html#events" data-am="ዝግጅቶች">Events</a>
+          <a href="memories.html" data-am="ትዝታዎች">Memories</a>
+          <a href="payment.html" data-am="ክፍያ">Payment</a>
+          <a href="index.html#contact" data-am="ያግኙን">Contact</a>
+          <a class="active" href="about.html" aria-current="page" data-am="ስለ እኛ">About</a>
+        </div>
+        <div class="nav-utils">
+          <a class="nav-join" href="join.html" data-am="❤ ይቀላቀሉን">❤ Join us</a>
+          <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+    <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+      <div class="mobile-drawer-links">
+        <a href="index.html" data-am="መነሻ">Home</a>
+        <a href="index.html#plans" data-am="እቅዶች">Plans</a>
+        <a href="index.html#events" data-am="ዝግጅቶች">Events</a>
+        <a href="memories.html" data-am="ትዝታዎች">Memories</a>
+        <a href="payment.html" data-am="ክፍያ">Payment</a>
+        <a href="index.html#contact" data-am="ያግኙን">Contact</a>
+        <a href="about.html" data-am="ስለ እኛ">About</a>
+      </div>
+      <a class="wipe-hover" href="join.html" data-am="❤ ይቀላቀሉን">❤ Join us</a>
+    </div>
+  </header>
+
+  <section class="hero wrap">
+    <span class="orb" aria-hidden="true"></span>
+    <div class="container-narrow">
+      <span class="highlight-badge" data-am="ስለ እኛ">about</span>
+      <h1 data-am="ስለ እኛ">About Us</h1>
+      <p data-am="ስለ ኪላ ማህበር፣ ስለ ታሪካችን እና ማህበረሰባችንን አንድ ስለሚያደርጉት ሰዎች ይወቁ።">Learn about Kila Society, our story and the people who bring our community together.</p>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="container-narrow about-grid">
+      <section class="story history-story" lang="am">
+        <span class="highlight-badge" data-am="ታሪክ">story</span>
+        <h2 data-am="ታሪካችን">Our History</h2>
+        <div class="history-copy">
+          <p>ቀደምት አባቶቻችን በፍቅርና በአንድነት የኖሩባት የገርቢቾ ኪላ ቀዬ፣ ዛሬ ላይ በኑሮ ውጣ ውረድ ምክንያት ልጆቿ ተበታትነው የሚሰበስባቸው ጠፍቶ ቆይቷል። ሆኖም ይህንን ሁኔታ የቀየረ አንድ አጋጣሚ ተፈጠረ።</p>
+
+          <p>አንድ ቀን እዚያው አካባቢ የአንድ ወጣት ቀብር ሥነ-ሥርዓት ላይ ተገኝተን ስንመለስ፣ በወቅቱ ያየነውና የተገነዘብነው የመረዳዳት ክፍተት በውስጣችን ቁጭት ፈጠረ። ከቀብሩ መልስ አራታችን (እኔ፣ ሲሳይ ተጫነ፣ ተሰማ ተፈሪ እና ልዑል ጸጋዬ) በአንድ ባጃጅ ተሳፍረን ምሳ ለመብላት ወደ ሰላም ሆቴል አመራን። ምሳችንን በልተን ቀዝቃዛ ነገር እየጠጣን ስንጨዋወት፣ ሲሳይ ተጫነ አንድ ታሪካዊ ሀሳብ አነሳ፤ <em>“የገርቢቾ ወጣቶችን አንድነት በመረዳጃ እድር መልክ ብናደራጅና በችግርም ሆነ በደስታ ጊዜ እርስ በርስ ብንደራረስ ምን ይመስላችኋል?”</em> አለን።</p>
+
+          <p>ሁላችንም በሀሳቡ በሙሉ ልብ ተስማማን። እንዲያውም ቀጠሮ ይዘን እስክንገናኝ ድረስ ሳንጠብቅ፣ በዚያው ቅጽበት “የገርቢቾ ኪላ ቤተሰብ መረዳጃ እድር” የሚል የቴሌግራም ግሩፕ ከፍተን ለወጣቶች መልዕክት አስተላለፍን።</p>
+
+          <p>ሀሳቡ የብዙዎችን ልብ ስለነካ ወጣቶች አንድ በአንድ እየተቀላቀሉ ቁጥራችን ከአራት ወደ አሥር ሲጠጋ፣ <strong>ሐምሌ 23 ቀን 2019 ዓ.ም.</strong> የመሥራቾች ስብሰባ ጠራን። በዕለቱም 12 መሥራች አባላት ተገኝተን አባላትንና ገንዘብን የምናሰባስብበትን መነሻ ደንብ አወጣን፤ የመሥራቾችን የመታሰቢያ ፎቶም ተነስተን በማህበራዊ ገጻችን ላይ አጋራን።</p>
+
+          <p>የአባላቱ ቁጥር እያደገ 24 ሲደርስ፣ <strong>ጥቅምት 8 ቀን</strong> ሁለተኛውን ጠቅላላ ስብሰባ በቀሲስ ጸጋዬ አሰፋ መኖሪያ ቤት አደረግን። በዚህ ስብሰባ ላይ ስለ እድራችን መተዳደሪያ ደንብ፣ ስለ ወርሃዊ ክፍያ ሁኔታ፣ ስለ አዳዲስ አባላት አመዘጋገብ እና ሌሎች ወሳኝ ጉዳዮች ላይ በጥልቀት ተወያይተን ውሳኔዎችን አሳለፍን። ከዚያን ጊዜ ጀምሮ በቴሌግራም አማካኝነት ከአባላቶቻችን ጋር በቋሚነት እየተመካከርን ጉዟችንን ቀጠልን።</p>
+        </div>
+        <a class="story-cta" href="memories.html" data-am="የመሥራቾችና የማህበሩን ትዝታዎች ይመልከቱ →">Explore our memories gallery →</a>
+      </section>
+
+      <section class="values current-status" lang="am">
+        <span class="highlight-badge">ዛሬ</span>
+        <h2>እድራችን ዛሬ ላይ</h2>
+        <p>ዛሬ የገርቢቾ ኪላ ቤተሰብ መረዳጃ እድር በመንግስት ህጋዊ እውቅና ያገኘ፣ የራሱ ማህተም ያለው እንዲሁም ዓላማውንና ራዕዩን የሚወክል አርማ (ሎጎ) የታተመበት የደንብ ልብስ ያዘጋጀ ጠንካራ ተቋም ሆኗል። በአሁኑ ሰዓትም ከ30 በላይ ንቁ አባላትን አቅፎ ይዟል።</p>
+        <div class="purpose-divider"></div>
+        <h2>ራዕያችንና ዓላማችን</h2>
+        <p>ዋና ዓላማችን የአባላትን ቁጥርና የተቀማጭ ገንዘብ አቅማችንን በማሳደግ፣ ላሳደገን ማህበረሰብ አለኝታ መሆን ነው። ሀገርን መርዳት የሚጀምረው ጎረቤትንና የአካባቢን ማህበረሰብ ከመርዳት ነው ብለን እናምናለን። ስለዚህ እኛ የገርቢቾ ኪላ ወጣቶች ባለን አቅም ሁሉ ላሳደገን ማህበረሰብ በችግሩ፣ በሀዘኑና በደስታው ጊዜ <strong class="closing-quote">“ከጎንህ ነን!”</strong> ልንለው ቆርጠን ተነስተናል።</p>
+      </section>
+
+      <section class="values">
+        <h2 data-am="እሴቶቻችን">Our Values</h2>
+        <ul>
+          <li><span class="pill-num">01</span><span data-am="ማህበረሰብ">Community</span></li>
+          <li><span class="pill-num">02</span><span data-am="መተማመን">Trust</span></li>
+          <li><span class="pill-num">03</span><span data-am="ትብብር">Cooperation</span></li>
+          <li><span class="pill-num">04</span><span data-am="የጋራ እድገት">Shared progress</span></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="container-narrow footer-meta">
+        <span>© <span data-am="ኪላ ማህበር">Kila Society</span> • 2026</span>
+        <a href="index.html" data-am="← ወደ መነሻ ገጽ">← Back to home</a>
+      </div>
+    </div>
+    <div class="footer-wordmark-wrap" aria-hidden="true">
+      <span class="footer-wordmark" data-am="ኪላ ማህበር">Kila Society</span>
+    </div>
+  </footer>
+
+  <button type="button" id="lang">አማርኛ</button>
+  <button type="button" id="theme" aria-label="Enable night mode" aria-pressed="false">☾</button>
+  <button type="button" class="back-button" id="back-btn">← Back</button>
+
+  <script>
+    const root = document.documentElement;
+    const langBtn = document.getElementById("lang");
+    const themeBtn = document.getElementById("theme");
+      const backBtn = document.getElementById("back-btn");
+    const items = [...document.querySelectorAll("[data-am]")];
+    items.forEach(el => el.dataset.en = el.textContent);
+
+    function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+    let lang = load("lang") || "en";
+    let theme = load("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+    function show() {
+      const am = lang === "am";
+      root.lang = lang;
+      root.dataset.theme = theme;
+      items.forEach(el => el.textContent = am ? el.dataset.am : el.dataset.en);
+      document.title = am ? "ስለ እኛ | ኪላ ማህበር" : "About | Kila Society";
+      langBtn.textContent = am ? "EN" : "አማርኛ";
+      themeBtn.textContent = theme === "dark" ? "☀" : "☾";
+      themeBtn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Enable night mode");
+      themeBtn.setAttribute("aria-pressed", String(theme === "dark"));
+      backBtn.textContent = am ? "← ተመለስ" : "← Back";
+      backBtn.setAttribute("aria-label", am ? "ወደ ቀደመው ገጽ ተመለስ" : "Go back one page");
+    }
+    langBtn.onclick = () => { lang = lang === "am" ? "en" : "am"; save("lang", lang); show(); };
+    themeBtn.onclick = () => { theme = theme === "dark" ? "light" : "dark"; save("theme", theme); show(); };
+    backBtn.onclick = () => window.history.back();
+    window.addEventListener("storage", e => {
+      if (e.key === "theme" && e.newValue) { theme = e.newValue === "dark" ? "dark" : "light"; show(); }
+    });
+    show();
+
+    window.addEventListener("scroll", () => document.body.classList.toggle("is-scrolled", window.scrollY > 30), { passive: true });
+
+    const menuBtn = document.getElementById("menu-btn");
+    const drawer = document.getElementById("mobile-drawer");
+    if (menuBtn && drawer) {
+      const setDrawer = (open) => {
+        drawer.classList.toggle("open", open);
+        drawer.setAttribute("aria-hidden", String(!open));
+        menuBtn.setAttribute("aria-expanded", String(open));
+        document.body.style.overflow = open ? "hidden" : "";
+      };
+      menuBtn.onclick = () => setDrawer(!drawer.classList.contains("open"));
+      drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setDrawer(false)));
+      window.addEventListener("keydown", e => { if (e.key === "Escape") setDrawer(false); });
+      window.addEventListener("resize", () => { if (window.innerWidth > 820) setDrawer(false); });
+    }
+  </script>
+</body>
+</html>

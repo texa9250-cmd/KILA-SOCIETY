@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monthly payment | Kila Society</title>
+<meta name="description" content="Pay your Kila Society monthly dues across the 12-month Ethiopian circle, track receipts, and view community progress.">
+<link rel="icon" href="logo.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<link href="password-toggle.css" rel="stylesheet">
+<style>
+  @property --wm-x { syntax: "<percentage>"; inherits: false; initial-scale: 25%; }
+  @property --wm-y { syntax: "<percentage>"; inherits: false; initial-scale: 35%; }
+
+  :root {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #e7fbc3; --surface-soft: #f3fde3; --surface-faint: #f9fef1;
+    --ink: #0f131f; --ink-soft: #161c2c; --ink-desc: #2e3857; --ink-muted: #6a6c73;
+    --border: rgba(15,19,31,.16);
+    --header-frosted: rgba(255,255,255,.86);
+    --lime-50:#f9fef1; --lime-100:#f3fde3; --lime-200:#e7fbc3; --lime-300:#d6f1a7; --lime-400:#bde37a; --lime-500:#c4ee78;
+    --cream-start:#e7fbc3; --cream-mid:#f3fde3; --cream-end:#d6f1a7;
+    --warn:#e8962c; --bad:#c62828; --ok:#1f8a4c;
+    --gutter: clamp(1rem, 3.2vw, 2.5rem);
+    --ease-spring: cubic-bezier(.34,1.56,.64,1);
+    --ease-wipe: cubic-bezier(.16,1,.3,1);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:#101114; --surface:#181d15; --surface-soft:#1d2419; --surface-faint:#151813;
+    --ink:#fff; --ink-soft:#f9fef1; --ink-desc:#cacbce; --ink-muted:#a6a8ad;
+    --border: rgba(255,255,255,.15);
+    --header-frosted: rgba(16,17,20,.88);
+    --cream-start: rgba(214,241,167,.38); --cream-mid: rgba(243,253,227,.22); --cream-end: rgba(189,227,122,.16);
+    --bad:#ff8a8a; --ok:#6fdc9a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+  body {
+    font-family: "DM Sans","Noto Sans Ethiopic",system-ui,sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5; overflow-x: clip;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: background-color .35s, color .35s;
+  }
+  :lang(am) body, :lang(am) h1, :lang(am) h2, :lang(am) h3 { font-family: "Noto Sans Ethiopic","DM Sans",sans-serif; letter-spacing: 0 !important; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .wrap { width: min(1240px, 100%); padding-inline: var(--gutter); margin-inline: auto; }
+  [hidden] { display: none !important; }
+
+  /* Glinto-style site header & mobile drawer */
+  header.site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--header-frosted);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav.top-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1rem; }
+  .brand {
+    display: inline-flex; align-items: center; gap: .6rem; flex-shrink: 0;
+    font-family: "Outfit","Noto Sans Ethiopic",sans-serif; font-weight: 800; font-size: 1.05rem;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  :lang(am) .brand { text-transform: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+  .nav-right { display: flex; align-items: center; gap: 1.25rem; }
+  .nav-links { display: flex; align-items: center; gap: 1.15rem; font-size: .88rem; font-weight: 500; color: var(--ink-desc); }
+  .nav-links a { position: relative; padding: .2rem 0; transition: color .2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+  .nav-links a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px;
+    background: var(--lime-400); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease-wipe);
+  }
+  .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+  .nav-utils { display: flex; align-items: center; gap: .55rem; }
+  .nav-join {
+    display: inline-flex; align-items: center; gap: .35rem; padding: .42rem .9rem;
+    border-radius: 99px; background: var(--lime-500); color: #0f131f; font-size: .84rem; font-weight: 700;
+    transition: transform .25s var(--ease-spring), box-shadow .25s;
+  }
+  .nav-join:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(120,160,50,.28); }
+  .menu-btn {
+    display: none; width: 40px; height: 40px; border-radius: 99px;
+    border: 1px solid var(--border); background: transparent;
+    align-items: center; justify-content: center; flex-direction: column; gap: 5px;
+  }
+  .menu-btn span { width: 16px; height: 1.5px; background: var(--ink); border-radius: 2px; transition: transform .25s ease; }
+  .menu-btn[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+
+  .mobile-drawer {
+    position: fixed; inset: 64px 0 0 0; z-index: 39; background: var(--bg);
+    padding: 1.75rem var(--gutter) 2.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;
+    opacity: 0; pointer-events: none; transform: translateY(-10px);
+    transition: opacity .25s ease, transform .3s var(--ease-wipe);
+  }
+  .mobile-drawer.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .mobile-drawer-links { display: grid; gap: .4rem; }
+  .mobile-drawer-links a {
+    font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif; font-size: 1.55rem; font-weight: 700;
+    padding: .55rem 0; border-bottom: 1px solid var(--border);
+  }
+  .mobile-drawer-links a.active { color: var(--lime-400); }
+
+  #lang {
+    position: fixed; right: clamp(1rem,2.2vw,1.75rem); bottom: calc(clamp(1rem,2.2vw,1.75rem) + env(safe-area-inset-bottom, 0px));
+    z-index: 45; width: 56px; height: 56px; border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--lime-400) 60%, transparent);
+    background: radial-gradient(circle at 32% 28%, var(--lime-50), var(--lime-200) 48%, var(--lime-400));
+    color: #0f131f; font-weight: 700; font-size: .72rem; box-shadow: 0 10px 24px rgba(120,160,50,.28);
+    transition: transform .25s var(--ease-spring);
+  }
+  #lang:hover { transform: scale(1.06); }
+  #theme {
+    position: fixed; left: clamp(1rem,2.2vw,1.75rem); bottom: calc(clamp(1rem,2.2vw,1.75rem) + env(safe-area-inset-bottom, 0px));
+    z-index: 45; width: 56px; height: 56px; border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--lime-400) 60%, transparent);
+    background: radial-gradient(circle at 32% 28%, var(--lime-50), var(--lime-200) 48%, var(--lime-400));
+    color: #0f131f; font-size: 1.35rem; box-shadow: 0 10px 24px rgba(120,160,50,.28);
+    transition: transform .25s var(--ease-spring);
+  }
+  #theme:hover { transform: scale(1.06); }
+  .back-button {
+    position: fixed; left: 50%; bottom: calc(clamp(1rem,2.2vw,1.75rem) + env(safe-area-inset-bottom, 0px));
+    z-index: 44; transform: translateX(-50%); border: 1px solid var(--border); border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--ink);
+    padding: .55rem 1rem; font-size: .85rem; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(15,19,31,.12); cursor: pointer; backdrop-filter: blur(10px);
+    transition: transform .25s var(--ease-spring), background-color .25s ease;
+  }
+  .back-button:hover { transform: translate(-50%, -2px); background: var(--surface-soft); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(1.5rem,4vw,4rem); align-items: center; padding-block: clamp(2rem,5vw,4.25rem); }
+  .badge { display: inline-block; background: linear-gradient(90deg, var(--lime-200), var(--lime-500)); color: #0f131f; font-weight: 700; font-size: .85rem; padding: .25rem .8rem; margin-bottom: 1rem; }
+  h1 { font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif; font-weight: 800; font-size: clamp(2.1rem,5vw,3.6rem); line-height: 1.04; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 1rem; text-wrap: balance; }
+  :lang(am) h1 { text-transform: none; line-height: 1.2; }
+  .lead { color: var(--ink-desc); font-size: clamp(1.02rem,2vw,1.25rem); max-width: 38ch; margin-bottom: 1.5rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1.25rem; }
+  .fact { background: var(--surface-soft); border: 1px solid color-mix(in srgb, var(--lime-400) 45%, transparent); border-radius: 16px; padding: .6rem 1rem; min-width: 8.5rem; }
+  .fact small { display: block; color: var(--ink-muted); font-size: .75rem; }
+  .fact b { font-size: 1.12rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .8rem 1.4rem; border-radius: 999px; border: 1px solid transparent; background: var(--lime-500); color: #0f131f; font-weight: 700; transition: transform .25s var(--ease-spring), box-shadow .25s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(120,160,50,.28); }
+  .btn.ghost { background: transparent; border-color: var(--border); color: var(--ink); }
+  .btn.ghost:hover { background: var(--surface); box-shadow: none; }
+  .btn.small { padding: .45rem .95rem; font-size: .88rem; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn.danger { background: transparent; border-color: var(--bad); color: var(--bad); }
+
+  /* the ring of 12 circles */
+  .ring-wrap { display: grid; place-items: center; }
+  .ring { --size: min(86vw, 440px); --R: calc(var(--size) * .395); --m: calc(var(--size) * .165); position: relative; width: var(--size); height: var(--size); }
+  .ring::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--lime-400) 70%, transparent); }
+  .core {
+    position: absolute; inset: 24%; border-radius: 50%; display: grid; place-content: center; text-align: center; padding: .5rem;
+    background: radial-gradient(circle at 32% 28%, var(--lime-50) 0%, var(--lime-200) 48%, var(--lime-400) 100%);
+    color: #0f131f; box-shadow: 0 18px 40px rgba(196,238,120,.3);
+  }
+  :root[data-theme="dark"] .core {
+    background: radial-gradient(circle at 32% 28%, rgba(214,241,167,.45) 0%, rgba(189,227,122,.18) 65%, transparent 100%);
+    color: var(--ink); box-shadow: none; border: 1px solid color-mix(in srgb, var(--lime-400) 40%, transparent);
+  }
+  .core b { font-family: "Outfit",sans-serif; font-size: clamp(2rem,8.5vw,3.2rem); line-height: 1; }
+  .core span { font-size: clamp(.72rem,2.4vw,.85rem); font-weight: 600; opacity: .85; }
+  .m {
+    position: absolute; left: 50%; top: 50%; width: var(--m); height: var(--m);
+    margin: calc(var(--m) / -2) 0 0 calc(var(--m) / -2); border-radius: 50%;
+    transform: rotate(var(--a)) translateY(calc(var(--R) * -1)) rotate(calc(var(--a) * -1));
+    display: grid; place-content: center; text-align: center; line-height: 1.05;
+    background: var(--surface-soft); border: 1.5px solid color-mix(in srgb, var(--lime-400) 55%, transparent);
+    font-weight: 700; font-size: clamp(.58rem, 2.3vw, .82rem);
+    transition: background-color .25s, border-color .25s, color .25s, scale .25s var(--ease-spring);
+  }
+  .m small { display: block; font-size: .6em; font-weight: 600; color: var(--ink-muted); }
+  .m:hover:not([disabled]) { scale: 1.1; }
+  .m.now { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .m.late::after { content: ""; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); }
+  .m.paid { background: radial-gradient(circle at 30% 28%, var(--lime-100), var(--lime-300) 55%, var(--lime-400)); border-color: var(--lime-400); color: #0f131f; }
+  .m.paid small { color: #35441c; }
+  .m.paid::before { content: "✓"; position: absolute; top: -6px; right: -3px; width: 19px; height: 19px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: .7rem; display: grid; place-items: center; }
+  .m.pending { border-style: dashed; border-color: var(--warn); animation: glow 1.8s ease-in-out infinite; }
+  .m.sel { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .m.sel small { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .m[disabled] { cursor: default; }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 55%, transparent); } 50% { box-shadow: 0 0 0 9px transparent; } }
+  .legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: center; margin-top: 1.25rem; font-size: .8rem; color: var(--ink-muted); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; border: 1.5px solid var(--lime-400); background: var(--surface-soft); }
+  .legend i.p { background: var(--lime-300); } .legend i.w { border: 1.5px dashed var(--warn); } .legend i.s { background: var(--ink); border-color: var(--ink); }
+
+  /* cards */
+  section.block { padding-block: clamp(1.2rem,3vw,2rem); scroll-margin-top: 78px; }
+  .card { background: var(--surface-faint); border: 1px solid color-mix(in srgb, var(--lime-400) 40%, var(--border)); border-radius: 24px; padding: clamp(1.1rem,3vw,2rem); }
+  :root[data-theme="dark"] .card { background: var(--surface); }
+
+  /* Member account gate & banner */
+  .auth-wrap { max-width: 540px; margin: 2rem auto; }
+  .auth-tabs { display: inline-flex; gap: .35rem; padding: .3rem; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 1.25rem; }
+  .auth-tab { border: 0; background: transparent; padding: .48rem 1.1rem; border-radius: 99px; font-weight: 700; font-size: .88rem; color: var(--ink-desc); }
+  .auth-tab.active { background: var(--ink); color: var(--bg); }
+  .member-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem;
+    background: var(--surface-soft); border: 1px solid color-mix(in srgb, var(--lime-400) 50%, transparent);
+    border-radius: 18px; padding: .85rem 1.2rem; margin-top: 1.1rem;
+  }
+  .member-pill {
+    display: inline-block; font-size: .75rem; font-weight: 700; border-radius: 99px; padding: .15rem .65rem;
+    border: 1px solid currentColor; margin-left: .45rem;
+  }
+  .member-pill.ok { color: var(--ok); }
+  .member-pill.warn { color: var(--warn); }
+  .status-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin-top: 1rem; }
+  .mo-pill {
+    border: 1.5px solid var(--border); border-radius: 14px; padding: .6rem .75rem;
+    background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: .4rem; font-size: .84rem;
+  }
+  .mo-pill b { font-weight: 700; }
+  .mo-pill small { font-size: .72rem; font-weight: 700; color: var(--ink-muted); }
+  .mo-pill.paid { border-color: var(--lime-400); background: var(--surface); color: #0f131f; }
+  .mo-pill.paid small { color: var(--ok); }
+  .mo-pill.pending { border-style: dashed; border-color: var(--warn); }
+  .mo-pill.pending small { color: var(--warn); }
+  @media (max-width: 760px) { .status-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  h2 { font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif; font-size: clamp(1.4rem,3vw,2rem); font-weight: 800; margin-bottom: .35rem; }
+  .sub { color: var(--ink-muted); margin-bottom: 1.1rem; }
+  .steps { display: flex; gap: .5rem; margin-bottom: 1.3rem; }
+  .steps li { list-style: none; flex: 1; height: 7px; border-radius: 99px; background: var(--border); transition: background-color .3s; }
+  .steps li.on { background: var(--lime-400); }
+  .quick { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1rem; min-height: 2rem; }
+  .chip { display: inline-flex; align-items: center; gap: .35rem; background: var(--ink); color: var(--bg); border: 0; border-radius: 99px; padding: .25rem .4rem .25rem .8rem; font-size: .85rem; font-weight: 600; }
+  .chip span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 25%, transparent); font-size: .75rem; }
+  .empty { color: var(--ink-muted); font-size: .92rem; }
+  .field { display: block; margin-bottom: .9rem; }
+  .field > span { display: block; font-weight: 600; font-size: .88rem; margin-bottom: .3rem; }
+  .field input[type=text], .field input[type=tel], .field input[type=number], .field input[type=password] { width: 100%; padding: .7rem .9rem; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); }
+  .field input[type=file] { width: 100%; padding: .5rem; border: 1px dashed var(--border); border-radius: 14px; background: var(--bg); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; background: var(--surface); border-radius: 18px; padding: .9rem 1.1rem; margin: .5rem 0 1.1rem; }
+  :root[data-theme="dark"] .total { background: var(--surface-soft); }
+  .total b { font-family: "Outfit",sans-serif; font-size: 1.7rem; }
+  .total small { color: var(--ink-muted); display: block; }
+  .nav { display: flex; justify-content: space-between; gap: .7rem; flex-wrap: wrap; margin-top: .6rem; }
+  .err { color: var(--bad); font-weight: 600; min-height: 1.4em; margin-top: .4rem; }
+  .methods { display: grid; gap: .7rem; margin-bottom: 1rem; }
+  .method { display: block; border: 1.5px solid var(--border); border-radius: 18px; padding: .9rem 1.1rem; cursor: pointer; transition: border-color .2s, background-color .2s; }
+  .method.checked, .method:has(input:checked) { border-color: var(--lime-400); background: var(--surface-soft); }
+  .method input { margin-right: .6rem; accent-color: var(--ink); }
+  .method b { font-size: 1.02rem; }
+  .acct { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .55rem 0 0 1.7rem; }
+  .acct code { font-family: "JetBrains Mono",monospace; font-size: .95rem; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: .25rem .6rem; overflow-wrap: anywhere; }
+  .acct small { color: var(--ink-muted); width: 100%; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .mini { background: var(--surface-faint); border: 1px solid color-mix(in srgb, var(--lime-400) 40%, var(--border)); border-radius: 24px; padding: 1.4rem; display: flex; flex-direction: column; gap: .7rem; }
+  :root[data-theme="dark"] .mini { background: var(--surface); }
+  .mini h3 { font-family: "Outfit","Noto Sans Ethiopic",sans-serif; font-size: 1.2rem; }
+  .mini p, .mini li { color: var(--ink-desc); font-size: .95rem; }
+  .donut { --p: 0; width: 132px; aspect-ratio: 1; border-radius: 50%; margin: .3rem auto; display: grid; place-items: center; background: conic-gradient(var(--lime-400) calc(var(--p) * 1%), var(--surface-soft) 0); position: relative; }
+  .donut::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--surface-faint); }
+  :root[data-theme="dark"] .donut::before { background: var(--surface); }
+  .donut b { position: relative; font-family: "Outfit",sans-serif; font-size: 1.5rem; }
+  .uses { list-style: none; display: grid; gap: .65rem; }
+  .uses li { display: flex; justify-content: space-between; gap: .8rem; border-bottom: 1px solid var(--border); padding-bottom: .55rem; }
+  .uses li:last-child { border-bottom: 0; }
+  .uses small { display: block; color: var(--ink-muted); }
+  .note { font-size: .78rem; color: var(--ink-muted); }
+
+  /* history */
+  .pay-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .9rem 0; border-top: 1px solid var(--border); }
+  .pay-item:first-child { border-top: 0; }
+  .pay-item small { color: var(--ink-muted); display: block; }
+  .status { display: inline-block; font-size: .75rem; font-weight: 700; border-radius: 99px; padding: .1rem .6rem; margin-left: .4rem; border: 1px solid currentColor; }
+  .status.pending { color: var(--warn); } .status.approved { color: var(--ok); } .status.rejected { color: var(--bad); }
+  .thumb { width: 54px; height: 54px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); margin-top: .4rem; }
+
+  /* treasurer */
+  details.tre { border: 1px solid var(--border); border-radius: 20px; padding: 1rem 1.3rem; }
+  details.tre summary { cursor: pointer; font-weight: 700; }
+  .tre-body { margin-top: 1rem; }
+  .stats { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1rem; }
+
+  /* receipt */
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(10,14,8,.55); display: grid; place-items: center; padding: 1rem; overflow-y: auto; }
+  .receipt { width: min(420px, 100%); background: #fbfff2; color: #0f131f; border-radius: 22px; padding: 1.6rem; position: relative; box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+  .receipt h3 { font-family: "Outfit","Noto Sans Ethiopic",sans-serif; font-size: 1.4rem; }
+  .receipt dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem .9rem; margin: 1rem 0; font-size: .92rem; }
+  .receipt dt { color: #55603f; } .receipt dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+  .stamp { position: absolute; right: 1.2rem; top: 1.1rem; border: 3px solid #1f8a4c; color: #1f8a4c; font-weight: 800; letter-spacing: .12em; padding: .1rem .6rem; border-radius: 8px; transform: rotate(-9deg); font-size: .95rem; }
+  .receipt .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .toast { position: fixed; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70; background: var(--ink); color: var(--bg); padding: .7rem 1.2rem; border-radius: 99px; font-weight: 600; max-width: 90vw; text-align: center; }
+  .confetti { position: fixed; top: -20px; width: 14px; height: 14px; border-radius: 50%; z-index: 80; pointer-events: none; animation: fall 3.2s ease-in forwards; }
+  @keyframes fall { to { transform: translate3d(var(--dx), 110vh, 0); opacity: .9; } }
+
+  /* Glinto footer */
+  footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 2.5rem 0 0; overflow: hidden; }
+  .footer-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; color: var(--ink-muted); font-size: .88rem; }
+  .footer-meta a { text-decoration: underline; text-underline-offset: 3px; }
+  .footer-wordmark-wrap { position: relative; padding-bottom: 1.25rem; user-select: none; }
+  .footer-wordmark {
+    display: block; width: 100%; padding-inline: .25rem; text-align: center;
+    font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif;
+    font-size: clamp(2rem, 7.2vw, 5.5rem); font-weight: 800; line-height: .96; letter-spacing: .02em; text-transform: uppercase;
+    background: radial-gradient(circle at var(--wm-x) var(--wm-y), var(--cream-start) 0%, var(--cream-mid) 45%, var(--cream-end) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: wm-drift 18s ease-in-out infinite alternate;
+  }
+  :lang(am) .footer-wordmark { text-transform: none; font-size: clamp(2rem, 6.8vw, 5rem); }
+  @keyframes wm-drift { 0% { --wm-x: 18%; --wm-y: 30%; } 50% { --wm-x: 55%; --wm-y: 65%; } 100% { --wm-x: 84%; --wm-y: 32%; } }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
+    .nav-links, .nav-join { display: none; }
+    .menu-btn { display: flex; }
+  }
+  @media (max-width: 520px) {
+    .row2 { grid-template-columns: 1fr; }
+    .fact { flex: 1 1 8rem; }
+    .nav .btn { flex: 1 1 auto; }
+    .acct { margin-left: 0; }
+    #lang, #theme { width: 50px; height: 50px; }
+    #lang { right: .9rem; font-size: .62rem; }
+    #theme { left: .9rem; font-size: 1.2rem; }
+    footer { padding-bottom: 3rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="wrap top-nav" aria-label="Primary">
+    <a class="brand" href="index.html">
+      <img src="logo.jpg" alt="" width="34" height="34" onerror="this.style.display='none'">
+      <span data-i="brand"></span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="index.html" data-i="navHome"></a>
+        <a href="index.html#plans" data-i="navPlans"></a>
+        <a href="index.html#events" data-i="navEvents"></a>
+        <a href="memories.html" data-i="navMemories"></a>
+        <a class="active" href="payment.html" aria-current="page" data-i="navPay"></a>
+        <a href="index.html#contact" data-i="navContact"></a>
+        <a href="about.html" data-i="navAbout"></a>
+      </div>
+      <div class="nav-utils">
+        <a class="nav-join" href="join.html" data-i="navJoin"></a>
+        <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-links">
+      <a href="index.html" data-i="navHome"></a>
+      <a href="index.html#plans" data-i="navPlans"></a>
+      <a href="index.html#events" data-i="navEvents"></a>
+      <a href="memories.html" data-i="navMemories"></a>
+      <a class="active" href="payment.html" data-i="navPay"></a>
+      <a href="index.html#contact" data-i="navContact"></a>
+      <a href="about.html" data-i="navAbout"></a>
+    </div>
+    <a class="btn" href="join.html" data-i="navJoin"></a>
+  </div>
+</header>
+
+<main>
+  <!-- MEMBER ACCOUNT GATE (shown when not signed in) -->
+  <section class="wrap block" id="authSection">
+    <div class="card auth-wrap">
+      <span class="badge" data-i="authBadge"></span>
+      <h1 style="font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:.5rem" data-i="authTitle"></h1>
+      <p class="sub" data-i="authSub"></p>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tabSignUp" data-i="tabSignUp"></button>
+        <button type="button" class="auth-tab" id="tabSignIn" data-i="tabSignIn"></button>
+      </div>
+
+      <form id="signUpForm">
+        <label class="field"><span data-i="yourName"></span><input type="text" id="suName" required minlength="2" maxlength="80" autocomplete="name" placeholder="e.g. Abebe Kebede"></label>
+        <label class="field"><span data-i="phoneOpt"></span><input type="tel" id="suPhone" maxlength="20" autocomplete="tel" placeholder="09XX XXX XXX"></label>
+        <label class="field"><span data-i="password"></span><input type="password" id="suPass" required minlength="4" autocomplete="new-password" placeholder="At least 4 characters"></label>
+        <p class="err" id="suErr" role="alert"></p>
+        <button type="submit" class="btn" style="width:100%" id="suBtn" data-i="createAcctBtn"></button>
+      </form>
+
+      <form id="signInForm" hidden>
+        <label class="field"><span data-i="nameOrPhone"></span><input type="text" id="siName" required maxlength="80" autocomplete="username"></label>
+        <label class="field"><span data-i="password"></span><input type="password" id="siPass" required autocomplete="current-password"></label>
+        <p class="err" id="siErr" role="alert"></p>
+        <button type="submit" class="btn" style="width:100%" id="siBtn" data-i="signInBtn"></button>
+      </form>
+    </div>
+  </section>
+
+  <div id="memberPortal" hidden>
+  <!-- SIGNED-IN MEMBER BAR -->
+  <div class="wrap">
+    <div class="member-bar" id="memberBar">
+      <div>
+        <strong id="mbrBannerName">Member</strong>
+        <span class="member-pill warn" id="mbrBannerBadge">Pending Verification</span>
+        <small id="mbrBannerSub" style="display:block;color:var(--ink-muted);font-size:.82rem"></small>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button type="button" class="btn ghost small" id="refreshMemberBtn" data-i="refreshBtn"></button>
+        <button type="button" class="btn ghost small" id="memberLogoutBtn" data-i="signOutBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO + THE MONTHLY CIRCLE -->
+  <section class="wrap hero">
+    <div>
+      <span class="badge" data-i="badge"></span>
+      <h1 data-i="title"></h1>
+      <p class="lead" data-i="lead"></p>
+      <div class="facts">
+        <div class="fact"><small data-i="factGiven"></small><b id="factGiven">0 / 12</b></div>
+        <div class="fact"><small data-i="factNext"></small><b id="factNext">-</b></div>
+        <div class="fact"><small data-i="factFee"></small><b id="factFee">-</b></div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="#pay" data-i="payNow"></a>
+        <a class="btn ghost" href="index.html" data-i="back"></a>
+      </div>
+    </div>
+    <div class="ring-wrap">
+      <div class="ring" id="ring" role="group" aria-label="Months"><div class="core" aria-live="polite"><b id="coreNum">0</b><span id="coreTxt"></span></div></div>
+      <div class="legend">
+        <span><i class="p"></i><span data-i="legPaid"></span></span>
+        <span><i class="w"></i><span data-i="legPending"></span></span>
+        <span><i class="s"></i><span data-i="legSel"></span></span>
+        <span><i></i><span data-i="legOpen"></span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MY PAYMENT HISTORY & STATUS (CONTROLLED BY ADMIN) -->
+  <section class="wrap block" id="history">
+    <div class="card">
+      <h2 data-i="histTitle"></h2>
+      <p class="sub" data-i="histSub"></p>
+      <div id="monthStatusBoard" class="status-board" aria-label="12-month payment status marked by admin"></div>
+      <div id="histList" style="margin-top:1.35rem"></div>
+    </div>
+  </section>
+
+  <!-- SEND PAYMENT RECEIPT FOR ADMIN VERIFICATION -->
+  <section class="wrap block" id="pay">
+    <div class="card">
+      <h2 data-i="payTitle"></h2>
+      <p class="sub" data-i="paySub"></p>
+      <ol class="steps" id="steps" aria-hidden="true"><li></li><li></li><li></li></ol>
+
+      <div id="s1">
+        <h3 style="margin-bottom:.5rem" data-i="s1"></h3>
+        <div class="quick">
+          <button type="button" class="btn ghost small" id="qNow" data-i="qNow"></button>
+          <button type="button" class="btn ghost small" id="qCatch" data-i="qCatch"></button>
+          <button type="button" class="btn ghost small" id="qRest" data-i="qRest"></button>
+          <button type="button" class="btn ghost small" id="qClear" data-i="qClear"></button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <label class="field"><span data-i="extra"></span><input type="number" id="extra" min="0" step="10" inputmode="numeric" placeholder="0"></label>
+        <div class="total"><div><small data-i="total"></small><small id="totalSub"></small></div><b id="totalAmt">0</b></div>
+        <p class="err" id="e1" role="alert"></p>
+        <div class="nav"><span></span><button type="button" class="btn" id="to2" data-i="next"></button></div>
+      </div>
+
+      <div id="s2" hidden>
+        <h3 style="margin-bottom:.5rem" data-i="s2"></h3>
+        <div class="methods" id="methods"></div>
+        <div class="total"><div><small data-i="sendExactly"></small></div><b id="totalAmt2">0</b></div>
+        <div class="nav"><button type="button" class="btn ghost" id="back1" data-i="back2"></button><button type="button" class="btn" id="to3" data-i="paidIt"></button></div>
+      </div>
+
+      <div id="s3" hidden>
+        <h3 style="margin-bottom:.5rem" data-i="s3"></h3>
+        <div class="row2">
+          <label class="field"><span data-i="yourName"></span><input type="text" id="mName" maxlength="60" autocomplete="name"></label>
+          <label class="field"><span data-i="yourPhone"></span><input type="tel" id="mPhone" maxlength="20" autocomplete="tel" inputmode="tel"></label>
+        </div>
+        <label class="field"><span id="txnLabel" data-i="txn"></span><input type="text" id="txn" maxlength="40" autocomplete="off"></label>
+        <label class="field"><span data-i="shot"></span><input type="file" id="shot" accept="image/*"></label>
+        <img id="shotPrev" class="thumb" alt="Receipt preview" hidden>
+        <p class="err" id="e3" role="alert"></p>
+        <div class="nav"><button type="button" class="btn ghost" id="back2" data-i="back2"></button><button type="button" class="btn" id="submit" data-i="submit"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY / USES / REMINDER -->
+  <section class="wrap block">
+    <div class="grid3">
+      <div class="mini">
+        <h3 data-i="commTitle"></h3>
+        <div class="donut" id="donut"><b id="donutTxt"></b></div>
+        <p id="commTxt"></p>
+        <p class="note" id="commNote" data-i="commNote"></p>
+      </div>
+      <div class="mini">
+        <h3 data-i="usesTitle"></h3>
+        <ul class="uses" id="uses"></ul>
+        <p class="note" data-i="usesNote"></p>
+      </div>
+      <div class="mini">
+        <h3 data-i="remTitle"></h3>
+        <p data-i="remTxt"></p>
+        <button type="button" class="btn" id="ics" data-i="remBtn"></button>
+        <p class="note" data-i="remNote"></p>
+      </div>
+    </div>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-meta">
+      <span>© <span data-i="brand"></span> • 2026</span>
+      <span id="footerNote" data-i="footer"></span>
+      <a href="index.html" data-i="back"></a>
+    </div>
+  </div>
+  <div class="footer-wordmark-wrap" aria-hidden="true">
+    <span class="footer-wordmark" data-i="brand"></span>
+  </div>
+</footer>
+
+<button type="button" id="lang">አማርኛ</button>
+<button type="button" id="theme" aria-label="Enable night mode" aria-pressed="false">☾</button>
+<button type="button" class="back-button" id="back-btn">← Back</button>
+<div id="overlay" class="overlay" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ======================= SETTINGS: edit these ======================= */
+const CONFIG = {
+  feePerMonth: 200,                 // dues for one month (ETB, Article 18)
+  methods: [                        // official Kila Society accounts
+    { id: 'cbe',      name: 'Commercial Bank of Ethiopia', account: '1000787696418', holder: 'Gerbicho Kila Family Mutual Aid Society' },
+    { id: 'telebirr', name: 'Telebirr', account: '09XX XXX XXX', holder: 'Kila Society (treasurer)' },
+    { id: 'cash',     name: 'Cash to the treasurer', account: '', holder: '' }
+  ],
+  community: { paid: 0, total: 35 }, // updated live when server summary is available
+  uses: [                           // "where your money goes": replace with real entries
+    { en: 'Volunteer day supplies', am: 'ለበጎ ሥራ ቀን ዕቃዎች', month: 2, amount: 3200 },
+    { en: 'Support for a member in need', am: 'ለተቸገረ አባል ድጋፍ', month: 3, amount: 2500 },
+    { en: 'Gathering hall and tea', am: 'የስብሰባ አዳራሽና ሻይ', month: 4, amount: 1800 }
+  ]
+};
+
+/* ======================= TEXT (English / Amharic) ======================= */
+const D = {
+  brand: ['Kila Society', 'ኪላ ማህበር'], back: ['← Home', '← መነሻ'],
+  navHome: ['Home', 'መነሻ'], navPlans: ['Plans', 'እቅዶች'], navEvents: ['Events', 'ዝግጅቶች'],
+  navMemories: ['Memories', 'ትዝታዎች'], navPay: ['Payment', 'ክፍያ'], navContact: ['Contact', 'ያግኙን'],
+  navAbout: ['About', 'ስለ እኛ'], navJoin: ['❤ Join us', '❤ ይቀላቀሉን'],
+  authBadge: ['Member Account', 'የአባል መለያ'],
+  authTitle: ['Create account or sign in', 'መለያ ይፍጠሩ ወይም ይግቡ'],
+  authSub: ['First-time visitors: create your account with your name and password. Returning members: sign in to view your personal payment status and upload receipts.', 'ለመጀመሪያ ጊዜ ከሆኑ በስምዎና በይለፍ ቃል መለያ ይፍጠሩ። ቀደም ብለው ከተመዘገቡ የግል የክፍያ ሁኔታዎን ለማየት ይግቡ።'],
+  tabSignUp: ['Create Account', 'መለያ ፍጠር'], tabSignIn: ['Sign In', 'ግባ'],
+  phoneOpt: ['Phone number (optional)', 'ስልክ ቁጥር (አማራጭ)'],
+  nameOrPhone: ['Your name (or phone)', 'ስምዎ (ወይም ስልክ)'],
+  password: ['Password', 'የይለፍ ቃል'],
+  createAcctBtn: ['Create Account & View Payments →', 'መለያ ፍጠር እና ክፍያዎችን ይመልከቱ →'],
+  signInBtn: ['Sign In to My Account →', 'ወደ መለያዬ ግባ →'],
+  refreshBtn: ['Refresh Status', 'ሁኔታ አድስ'], signOutBtn: ['Sign Out', 'ውጣ'],
+  badge: ['The Monthly Circle', 'ወርሃዊ ክብ'],
+  title: ['My payment status', 'የእኔ የክፍያ ሁኔታ'],
+  lead: ['Only the Kila Society administrator marks months as paid after checking your payment receipt. View your verified months below or send a new receipt for review.', 'ክፍያዎ መፈጸሙን አረጋግጦ ወራትን እንደተከፈለ የሚመዘግበው የማህበሩ አስተዳዳሪ ብቻ ነው። የጸደቁ ወራትዎን ከታች ይመልከቱ ወይም አዲስ ደረሰኝ ይላኩ።'],
+  factGiven: ['Months paid (Admin approved)', 'የተከፈሉ ወራት (በአስተዳዳሪ የጸደቁ)'], factNext: ['Next unpaid month', 'ቀጣይ ያልተከፈለ ወር'], factFee: ['Per month', 'በወር'],
+  payNow: ['Upload receipt ↓', 'ደረሰኝ ላክ ↓'],
+  legPaid: ['Paid (Admin approved)', 'ተከፍሏል (በአስተዳዳሪ)'], legPending: ['Pending Admin Check', 'ማረጋገጫ በመጠበቅ ላይ'], legSel: ['Selected to send', 'ለመላክ የተመረጠ'], legOpen: ['Not paid', 'ያልተከፈለ'],
+  payTitle: ['Submit a payment receipt to Admin', 'የክፍያ ደረሰኝ ለአስተዳዳሪ ይላኩ'],
+  paySub: ['Select the month(s) you paid for, send to our bank/Telebirr, and upload your receipt photo. The admin will approve and mark your month(s) paid after checking.', 'የከፈሉባቸውን ወራት ይምረጡ፣ ገንዘቡን ይላኩ እና የደረሰኙን ፎቶ ይጫኑ። አስተዳዳሪው ካረጋገጠ በኋላ ወራቱ እንደተከፈሉ ያጸድቃል።'],
+  s1: ['1. Choose unpaid months', '1. ያልተከፈሉ ወራትን ይምረጡ'], s2: ['2. Send the money', '2. ገንዘቡን ይላኩ'], s3: ['3. Upload receipt for admin review', '3. ደረሰኙን ለአስተዳዳሪ ላክ'],
+  qNow: ['This month', 'ይህ ወር'], qCatch: ['Catch up', 'ያለፉትን ሸፍን'], qRest: ['Rest of the year', 'የቀረው ዓመት'], qClear: ['Clear', 'አጽዳ'],
+  extra: ['Extra gift (optional, ETB)', 'ተጨማሪ ስጦታ (አማራጭ፣ ብር)'],
+  total: ['Total', 'ጠቅላላ'], next: ['Next →', 'ቀጥል →'], back2: ['← Back', '← ተመለስ'], paidIt: ['I have sent it →', 'ልኬያለሁ →'],
+  sendExactly: ['Send exactly', 'በትክክል ይላኩ'],
+  yourName: ['Your name', 'ስምዎ'], yourPhone: ['Phone number', 'ስልክ ቁጥር'],
+  txn: ['Transaction number', 'የግብይት ቁጥር'], txnCash: ['Note for the admin (optional)', 'ለአስተዳዳሪ ማስታወሻ (አማራጭ)'],
+  shot: ['Photo/screenshot of your receipt', 'የደረሰኙ ፎቶ'],
+  submit: ['Send receipt for admin approval', 'ደረሰኙን ለማረጋገጫ ላክ'],
+  commTitle: ['Our circle this month', 'የዚህ ወር ክባችን'], commNote: ['Only approved totals are shown, never member names.', 'የጸደቁ ድምሮች ብቻ ይታያሉ፤ የአባላት ስም አይታይም።'],
+  usesTitle: ['Where your money goes', 'ገንዘብዎ የት ይውላል'], usesNote: ['Updated regularly from society records.', 'ከማህበሩ መዝገብ በመደበኛነት ይዘምናል።'],
+  remTitle: ['Never miss a month', 'ወር እንዳያመልጥዎ'], remTxt: ['Add a monthly reminder to your phone calendar. It rings on the 25th.', 'ወርሃዊ ማስታወሻ በስልክዎ ቀን መቁጠሪያ ላይ ይጨምሩ። በ25ኛው ቀን ያስታውሰዎታል።'], remBtn: ['Add reminder', 'ማስታወሻ ጨምር'], remNote: ['Saves a small calendar file.', 'ትንሽ የቀን መቁጠሪያ ፋይል ያስቀምጣል።'],
+  histTitle: ['My payment history', 'የእኔ የክፍያ ታሪክ'], histSub: ['Your 12-month payment record is controlled and approved by the Kila Society administrator.', 'የ12 ወራት የክፍያ መዝገብዎ በኪላ ማህበር አስተዳዳሪ ብቻ የሚጸድቅና የሚዘመን ነው።'],
+  footer: ['Kila Society Member Contributions', 'የኪላ ማህበር ወርሃዊ ክፍያ']
+};
+const MN = [['Meskerem','መስከረም','Mes','መስ'],['Tikimt','ጥቅምት','Tik','ጥቅ'],['Hidar','ኅዳር','Hid','ኅዳ'],['Tahsas','ታኅሣሥ','Tah','ታኅ'],['Tir','ጥር','Tir','ጥር'],['Yekatit','የካቲት','Yek','የካ'],
+  ['Megabit','መጋቢት','Meg','መጋ'],['Miazia','ሚያዝያ','Mia','ሚያ'],['Ginbot','ግንቦት','Gin','ግን'],['Sene','ሰኔ','Sen','ሰኔ'],['Hamle','ሐምሌ','Ham','ሐም'],['Nehase','ነሐሴ','Neh','ነሐ']];
+
+/* ======================= HELPERS ======================= */
+const $ = s => document.querySelector(s);
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let lang = lsGet('lang') === 'am' ? 'am' : 'en';
+let theme = lsGet('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const t = k => (D[k] || [k, k])[lang === 'am' ? 1 : 0];
+const tr = (en, am) => lang === 'am' ? am : en;
+const mName = (i, full = true) => MN[i][full ? (lang === 'am' ? 1 : 0) : (lang === 'am' ? 3 : 2)];
+const money = n => Number(n || 0).toLocaleString('en-US') + ' ' + tr('ETB', 'ብር');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeDataImg = s => typeof s === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
+
+/* Ethiopian calendar from today's date */
+function gregToJdn(y, m, d) { const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045; }
+function jdnToEth(j) { const r = (j - 1723856) % 1461, n = (r % 365) + 365 * Math.floor(r / 1460);
+  return { year: 4 * Math.floor((j - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460), month: Math.floor(n / 30) + 1, day: (n % 30) + 1 }; }
+const ethToday = () => { const d = new Date(); return jdnToEth(gregToJdn(d.getFullYear(), d.getMonth() + 1, d.getDate())); };
+const E = ethToday(), YEAR = E.year, NOWI = Math.min(E.month, 12) - 1;
+
+/* ======================= STATE & SYNC ======================= */
+const KEY = 'kila_pay_v1';
+const MBR_TOK_KEY = 'kila_member_token';
+let memberToken = lsGet(MBR_TOK_KEY) || '';
+let currentMember = null;
+let memberPayments = [];
+let celebratedYears = {};
+try { const raw = lsGet(KEY + '_cel'); if (raw) celebratedYears = JSON.parse(raw) || {}; } catch {}
+const saveCel = () => lsSet(KEY + '_cel', JSON.stringify(celebratedYears));
+
+const sel = new Set();
+let step = 1, method = CONFIG.methods[0].id;
+let serverSummary = null, lastOpener = null;
+
+function monthStatus() {
+  const st = {};
+  const yrKey = String(YEAR);
+  const hasExplicitYear = Boolean(currentMember && currentMember.paidMonths && Array.isArray(currentMember.paidMonths[yrKey]));
+  if (hasExplicitYear) {
+    currentMember.paidMonths[yrKey].forEach(i => { if (i >= 0 && i < 12) st[i] = 'paid'; });
+  }
+  memberPayments.filter(p => p.year === YEAR && Array.isArray(p.months)).forEach(p => p.months.forEach(i => {
+    if (!hasExplicitYear && p.status === 'approved') st[i] = 'paid';
+    else if (p.status === 'pending' && st[i] !== 'paid') st[i] = 'pending';
+  }));
+  return st;
+}
+const toast = (msg) => { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3200); };
+
+async function apiFetch(url, options = {}) {
+  if (location.protocol === 'file:') throw new Error(tr('Please open http://localhost:3000/payment.html instead of opening the file directly.', 'እባክዎ http://localhost:3000/payment.html ይክፈቱ።'));
+  const headers = Object.assign({}, options.headers || {});
+  if (memberToken && !headers['x-member-token']) headers['x-member-token'] = memberToken;
+  const res = await fetch(url, Object.assign({}, options, { headers }));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const err = new Error(data.error || 'Request failed'); err.status = res.status; throw err; }
+  return data;
+}
+
+async function syncFromServer() {
+  try {
+    const q = new URLSearchParams({ year: String(YEAR), month: String(NOWI) });
+    const data = await apiFetch('/api/payments/summary?' + q.toString());
+    if (data && typeof data.paidThisMonth === 'number') { serverSummary = data; }
+  } catch {}
+  if (memberToken) {
+    try {
+      const me = await apiFetch('/api/member/me');
+      if (me && me.member) {
+        currentMember = me.member;
+        memberPayments = Array.isArray(me.payments) ? me.payments : [];
+      }
+    } catch (e) {
+      if (e.status === 401) {
+        memberToken = ''; lsSet(MBR_TOK_KEY, ''); currentMember = null; memberPayments = [];
+      }
+    }
+  }
+  renderAll();
+}
+
+/* ======================= RENDER ======================= */
+function renderStatic() {
+  document.documentElement.lang = lang; document.documentElement.dataset.theme = theme;
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  $('#lang').textContent = lang === 'am' ? 'EN' : 'አማርኛ';
+  $('#lang').setAttribute('aria-label', lang === 'am' ? 'Switch to English' : 'Switch to Amharic');
+  $('#theme').textContent = theme === 'dark' ? '☀' : '☾';
+  $('#theme').setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Enable night mode');
+  $('#theme').setAttribute('aria-pressed', String(theme === 'dark'));
+  $('#back-btn').textContent = lang === 'am' ? '← ተመለስ' : '← Back';
+  $('#back-btn').setAttribute('aria-label', lang === 'am' ? 'ወደ ቀደመው ገጽ ተመለስ' : 'Go back one page');
+  document.title = tr('Monthly payment | Kila Society', 'ወርሃዊ ክፍያ | ኪላ ማህበር');
+  const signedIn = Boolean(currentMember && memberToken);
+  $('#authSection').hidden = signedIn;
+  $('#memberPortal').hidden = !signedIn;
+  if (signedIn) {
+    $('#mbrBannerName').textContent = currentMember.name + (currentMember.memberNo ? ' · ' + currentMember.memberNo : '');
+    const badge = $('#mbrBannerBadge');
+    badge.className = 'member-pill ' + (currentMember.verified ? 'ok' : 'warn');
+    badge.textContent = currentMember.verified ? tr('Verified Member', 'የተረጋገጠ አባል') : tr('Account Active · Pending Verification', 'መለያ ንቁ · ማረጋገጫ በመጠበቅ ላይ');
+    $('#mbrBannerSub').textContent = tr(
+      'Showing your personal payment record for ' + YEAR + ' E.C.' + (currentMember.phone ? ' · ' + currentMember.phone : ''),
+      'የ' + YEAR + ' ዓ.ም የግል ክፍያ መረጃዎ እየታየ ነው' + (currentMember.phone ? ' · ' + currentMember.phone : '')
+    );
+  }
+}
+function buildRing() {
+  const ring = $('#ring');
+  ring.querySelectorAll('.m').forEach(n => n.remove());
+  MN.forEach((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm'; b.dataset.i = i; b.style.setProperty('--a', (i * 30) + 'deg'); ring.append(b); });
+  ring.addEventListener('click', e => {
+    const b = e.target.closest('.m'); if (!b || b.disabled) return;
+    const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i);
+    renderRing(); renderPay();
+  });
+}
+function renderRing() {
+  const st = monthStatus();
+  let removed = false;
+  [...sel].forEach(i => { if (st[i]) { sel.delete(i); removed = true; } });
+  document.querySelectorAll('.m').forEach(b => {
+    const i = +b.dataset.i, s = st[i];
+    b.className = 'm' + (s ? ' ' + s : '') + (sel.has(i) ? ' sel' : '') + (i === NOWI ? ' now' : '') + (!s && i < NOWI ? ' late' : '');
+    b.disabled = !!s;
+    b.innerHTML = esc(mName(i, false)) + '<small>' + (i + 1) + '</small>';
+    const label = mName(i) + ' ' + YEAR + ' - ' + (s === 'paid' ? t('legPaid') : s === 'pending' ? t('legPending') : sel.has(i) ? t('legSel') : t('legOpen'));
+    b.setAttribute('aria-label', label); b.title = label; b.setAttribute('aria-pressed', String(sel.has(i)));
+  });
+  const paid = Object.values(st).filter(v => v === 'paid').length;
+  $('#coreNum').textContent = paid; $('#coreTxt').textContent = tr('of 12 months in ' + YEAR, 'ከ12 ወራት በ' + YEAR);
+  $('#factGiven').textContent = paid + ' / 12';
+  const next = [...Array(12).keys()].find(i => i >= NOWI && !st[i]) ?? [...Array(12).keys()].find(i => !st[i]);
+  $('#factNext').textContent = next == null ? tr('All done 🎉', 'ሁሉም ተጠናቅቋል 🎉') : mName(next);
+  $('#factFee').textContent = money(CONFIG.feePerMonth);
+  if (paid === 12 && !celebratedYears[YEAR]) { celebratedYears[YEAR] = true; saveCel(); celebrate(); }
+  if (removed && step === 1) renderPay();
+}
+const extraAmt = () => Math.max(0, Math.floor(Number($('#extra').value) || 0));
+const totalAmt = () => sel.size * CONFIG.feePerMonth + extraAmt();
+function renderPay() {
+  if (sel.size > 0 && $('#e1').textContent) $('#e1').textContent = '';
+  const chips = $('#chips'); chips.replaceChildren();
+  if (!sel.size) { const p = document.createElement('span'); p.className = 'empty'; p.textContent = tr('Tap the circles above, or use a quick button.', 'ከላይ ያሉትን ክቦች ይንኩ፣ ወይም ፈጣን ቁልፍ ይጠቀሙ።'); chips.append(p); }
+  [...sel].sort((a, b) => a - b).forEach(i => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip';
+    c.innerHTML = esc(mName(i)) + '<span aria-hidden="true">✕</span>';
+    c.setAttribute('aria-label', tr('Remove ', 'አስወግድ ') + mName(i));
+    c.onclick = () => { sel.delete(i); renderRing(); renderPay(); };
+    chips.append(c);
+  });
+  $('#totalAmt').textContent = money(totalAmt()); $('#totalAmt2').textContent = money(totalAmt());
+  $('#totalSub').textContent = sel.size ? sel.size + ' × ' + money(CONFIG.feePerMonth) + (extraAmt() ? ' + ' + money(extraAmt()) : '') : '';
+  ['s1', 's2', 's3'].forEach((id, k) => { $('#' + id).hidden = step !== k + 1; });
+  document.querySelectorAll('#steps li').forEach((li, k) => li.classList.toggle('on', k < step));
+  document.querySelectorAll('#methods .method').forEach(lbl => {
+    const inp = lbl.querySelector('input');
+    lbl.classList.toggle('checked', !!(inp && inp.checked));
+  });
+  const m = CONFIG.methods.find(x => x.id === method);
+  $('#txnLabel').textContent = m && m.id === 'cash' ? t('txnCash') : t('txn');
+}
+function renderMethods() {
+  const box = $('#methods'); box.replaceChildren();
+  CONFIG.methods.forEach(m => {
+    const l = document.createElement('label');
+    l.className = 'method' + (m.id === method ? ' checked' : '');
+    const acct = m.account
+      ? '<div class="acct"><code>' + esc(m.account) + '</code><button type="button" class="btn ghost small" data-copy="' + esc(m.account) + '">' + tr('Copy', 'ቅዳ') + '</button><small>' + esc(m.holder) + '</small></div>'
+      : '<div class="acct"><small>' + tr('Give the cash to your treasurer and ask them to confirm.', 'ገንዘቡን ለገንዘብ ያዥዎ ሰጥተው እንዲያረጋግጡ ይጠይቁ።') + '</small></div>';
+    l.innerHTML = '<input type="radio" name="meth" value="' + esc(m.id) + '"' + (m.id === method ? ' checked' : '') + '><b>' + esc(m.name) + '</b>' + acct;
+    box.append(l);
+  });
+}
+function renderCommunity() {
+  const total = Math.max(1, (serverSummary && serverSummary.memberTarget) || CONFIG.community.total);
+  const paid = serverSummary ? serverSummary.paidThisMonth : CONFIG.community.paid;
+  const pct = Math.min(100, Math.round((paid / total) * 100));
+  $('#donut').style.setProperty('--p', pct); $('#donutTxt').textContent = pct + '%';
+  $('#commTxt').textContent = tr(paid + ' of ' + total + ' members have given for ' + mName(NOWI) + '.', 'ለ' + mName(NOWI) + ' ወር ከ' + total + ' አባላት ' + paid + ' ከፍለዋል።');
+  const ul = $('#uses'); ul.replaceChildren();
+  CONFIG.uses.forEach(u => { const li = document.createElement('li'); li.innerHTML = '<span>' + esc(tr(u.en, u.am)) + '<small>' + esc(mName(u.month - 1)) + '</small></span><b>' + money(u.amount) + '</b>'; ul.append(li); });
+}
+const statusTxt = s => ({ pending: tr('Waiting admin', 'በመጠበቅ ላይ'), approved: tr('Approved (Paid)', 'ጸድቋል (ተከፍሏል)'), rejected: tr('Not accepted', 'አልተቀበለም') })[s] || esc(s);
+const dateTxt = iso => new Date(iso).toLocaleDateString(lang === 'am' ? 'am-ET' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+function renderHistory() {
+  const board = $('#monthStatusBoard');
+  const st = monthStatus();
+  board.innerHTML = MN.map((_, i) => {
+    const s = st[i] || 'open';
+    const badge = s === 'paid' ? tr('✓ Paid', '✓ ተከፍሏል') : s === 'pending' ? tr('Pending', 'በመጠበቅ') : tr('Not paid', 'ያልተከፈለ');
+    return '<div class="mo-pill ' + s + '"><b>' + (i + 1) + '. ' + esc(mName(i)) + '</b><small>' + esc(badge) + '</small></div>';
+  }).join('');
+
+  const box = $('#histList'); box.replaceChildren();
+  const mine = memberPayments.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const paidMonthsCount = Object.values(st).filter(v => v === 'paid').length;
+  if (!mine.length && !paidMonthsCount) {
+    box.innerHTML = '<p class="empty">' + tr('No payments marked as paid by the admin yet for ' + YEAR + ' E.C. Send a receipt below after paying.', 'ለ' + YEAR + ' ዓ.ም በአስተዳዳሪ የተመዘገበ ክፍያ የለም። ከከፈሉ በኋላ ከታች ደረሰኝዎን ይላኩ።') + '</p>';
+    return;
+  }
+  mine.forEach(p => {
+    const d = document.createElement('div'); d.className = 'pay-item';
+    d.innerHTML = '<div><b>' + esc(p.months.length ? p.months.slice().sort((a, b) => a - b).map(i => mName(i)).join(', ') : tr('Adjusted by admin', 'በአስተዳዳሪ የተስተካከለ')) + ' ' + esc(p.year) + '</b><span class="status ' + esc(p.status) + '">' + statusTxt(p.status) + '</span>'
+      + '<small>' + money(p.amount) + ' · ' + esc(CONFIG.methods.find(m => m.id === p.method)?.name || p.method || '') + ' · ' + esc(dateTxt(p.createdAt)) + (p.note ? ' · ' + esc(p.note) : '') + '</small></div>';
+    if (p.status === 'approved') {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = tr('Receipt', 'ደረሰኝ');
+      b.onclick = () => showReceipt(p, b); d.append(b);
+    }
+    box.append(d);
+  });
+}
+function renderAll() { renderStatic(); renderRing(); renderPay(); renderMethods(); renderCommunity(); renderHistory(); }
+
+/* ======================= ACTIONS ======================= */
+function closeOverlay() {
+  const ov = $('#overlay');
+  if (ov.hidden) return;
+  ov.hidden = true;
+  document.body.style.overflow = '';
+  if (lastOpener && typeof lastOpener.focus === 'function') lastOpener.focus();
+  lastOpener = null;
+}
+function showReceipt(p, opener) {
+  lastOpener = opener || document.activeElement;
+  const m = CONFIG.methods.find(x => x.id === p.method);
+  const rows = [
+    [tr('Receipt no.', 'የደረሰኝ ቁጥር'), p.no || ('KS-' + p.year)],
+    [tr('Name', 'ስም'), p.name],
+    [tr('Months', 'ወራት'), p.months.slice().sort((a, b) => a - b).map(i => mName(i)).join(', ') + ' ' + p.year],
+    [tr('Amount', 'መጠን'), money(p.amount)],
+    [tr('Paid by', 'የተከፈለበት'), m ? m.name : ''],
+    [tr('Date', 'ቀን'), dateTxt(p.decidedAt || p.createdAt)]
+  ];
+  const text = 'Kila Society\n' + rows.map(r => r[0] + ': ' + r[1]).join('\n');
+  const ov = $('#overlay');
+  ov.innerHTML = '<div class="receipt" role="dialog" aria-modal="true" aria-label="Payment receipt"><span class="stamp">' + esc(tr('PAID', 'ተከፍሏል')) + '</span><h3>' + esc(tr('Kila Society', 'ኪላ ማህበር')) + '</h3><p style="color:#55603f;font-size:.9rem">' + esc(tr('Thank you for supporting us!', 'ስለ ደገፉን እናመሰግናለን!')) + '</p>'
+    + '<dl>' + rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl><div class="actions"><button type="button" class="btn small" id="rCopy">' + esc(tr('Copy', 'ቅዳ')) + '</button>'
+    + (navigator.share ? '<button type="button" class="btn small ghost" id="rShare" style="color:#0f131f">' + esc(tr('Share', 'አጋራ')) + '</button>' : '')
+    + '<button type="button" class="btn small ghost" id="rClose" style="color:#0f131f">' + esc(tr('Close', 'ዝጋ')) + '</button></div></div>';
+  ov.hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#rClose').onclick = closeOverlay;
+  $('#rCopy').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(tr('Copied', 'ተቀድቷል')), () => toast(text)); };
+  if ($('#rShare')) $('#rShare').onclick = () => navigator.share({ title: 'Kila Society', text }).catch(() => {});
+  $('#rClose').focus();
+}
+function celebrate() {
+  toast(tr('The circle is complete! Thank you for giving all year 🎉', 'ክቡ ተጠናቅቋል! ዓመቱን ሙሉ ስለ ከፈሉ እናመሰግናለን 🎉'));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#c4ee78', '#d6f1a7', '#bde37a', '#f9fef1', '#e8962c'];
+  for (let k = 0; k < 46; k++) {
+    const c = document.createElement('span'); c.className = 'confetti'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[k % colors.length];
+    c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); c.style.animationDelay = (Math.random() * .8) + 's';
+    document.body.append(c); setTimeout(() => c.remove(), 4500);
+  }
+}
+function fullImageOf(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onerror = () => res('');
+    r.onload = () => {
+      const im = new Image();
+      im.onerror = () => res('');
+      im.onload = () => {
+        const k = Math.min(1, 1400 / Math.max(im.width, im.height));
+        const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', .85));
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function thumbOf(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onerror = () => res('');
+    r.onload = () => {
+      const im = new Image();
+      im.onerror = () => res('');
+      im.onload = () => {
+        const k = Math.min(1, 260 / Math.max(im.width, im.height));
+        const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', .6));
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function download(name, mime, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ======================= EVENTS ======================= */
+$('#lang').onclick = () => {
+  lang = lang === 'am' ? 'en' : 'am'; lsSet('lang', lang);
+  $('#e1').textContent = ''; $('#e3').textContent = '';
+  renderAll();
+};
+$('#tabSignUp').onclick = () => {
+  $('#tabSignUp').classList.add('active'); $('#tabSignIn').classList.remove('active');
+  $('#signUpForm').hidden = false; $('#signInForm').hidden = true;
+};
+$('#tabSignIn').onclick = () => {
+  $('#tabSignIn').classList.add('active'); $('#tabSignUp').classList.remove('active');
+  $('#signInForm').hidden = false; $('#signUpForm').hidden = true;
+};
+$('#signUpForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  $('#suErr').textContent = '';
+  $('#suBtn').disabled = true;
+  try {
+    const data = await apiFetch('/api/member/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: $('#suName').value.trim(),
+        phone: $('#suPhone').value.trim(),
+        password: $('#suPass').value
+      })
+    });
+    memberToken = data.token;
+    lsSet(MBR_TOK_KEY, memberToken);
+    currentMember = data.member;
+    memberPayments = data.payments || [];
+    $('#signUpForm').reset();
+    renderAll();
+    toast(tr('Account created! Welcome, ' + currentMember.name, 'መለያ ተፈጥሯል! እንኳን ደህና መጡ ' + currentMember.name));
+  } catch (err) {
+    $('#suErr').textContent = err.message;
+  } finally {
+    $('#suBtn').disabled = false;
+  }
+};
+$('#signInForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  $('#siErr').textContent = '';
+  $('#siBtn').disabled = true;
+  try {
+    const data = await apiFetch('/api/member/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: $('#siName').value.trim(),
+        password: $('#siPass').value
+      })
+    });
+    memberToken = data.token;
+    lsSet(MBR_TOK_KEY, memberToken);
+    currentMember = data.member;
+    memberPayments = data.payments || [];
+    $('#signInForm').reset();
+    renderAll();
+    toast(tr('Signed in as ' + currentMember.name, 'እንደ ' + currentMember.name + ' ገብተዋል'));
+  } catch (err) {
+    $('#siErr').textContent = err.message;
+  } finally {
+    $('#siBtn').disabled = false;
+  }
+};
+$('#memberLogoutBtn').onclick = () => {
+  if (memberToken) fetch('/api/member/logout', { method: 'POST', headers: { 'x-member-token': memberToken } }).catch(() => {});
+  memberToken = ''; lsSet(MBR_TOK_KEY, ''); currentMember = null; memberPayments = []; sel.clear();
+  renderAll();
+  toast(tr('Signed out', 'ወጥተዋል'));
+};
+$('#refreshMemberBtn').onclick = () => syncFromServer().then(() => toast(tr('Updated', 'ታድሷል')));
+$('#theme').onclick = () => {
+  theme = theme === 'dark' ? 'light' : 'dark'; lsSet('theme', theme);
+  renderStatic();
+};
+$('#back-btn').onclick = () => window.history.back();
+$('#qNow').onclick = () => { const st = monthStatus(); if (!st[NOWI]) sel.add(NOWI); renderRing(); renderPay(); };
+$('#qCatch').onclick = () => { const st = monthStatus(); for (let i = 0; i <= NOWI; i++) if (!st[i]) sel.add(i); renderRing(); renderPay(); };
+$('#qRest').onclick = () => { const st = monthStatus(); for (let i = 0; i < 12; i++) if (!st[i]) sel.add(i); renderRing(); renderPay(); };
+$('#qClear').onclick = () => { sel.clear(); $('#e1').textContent = ''; renderRing(); renderPay(); };
+$('#extra').oninput = () => { if (Number($('#extra').value) < 0) $('#extra').value = '0'; renderPay(); };
+$('#to2').onclick = () => {
+  if (!sel.size) { $('#e1').textContent = tr('Choose at least one month.', 'ቢያንስ አንድ ወር ይምረጡ።'); return; }
+  $('#e1').textContent = ''; step = 2; renderPay(); $('#pay').scrollIntoView({ block: 'start' });
+};
+$('#back1').onclick = () => { step = 1; renderPay(); };
+$('#to3').onclick = () => {
+  step = 3;
+  $('#mName').value = $('#mName').value || (currentMember ? currentMember.name : '');
+  $('#mPhone').value = $('#mPhone').value || (currentMember ? currentMember.phone : '');
+  renderPay();
+  setTimeout(() => ($('#mName').value ? $('#txn') : $('#mName')).focus(), 20);
+};
+$('#back2').onclick = () => { $('#e3').textContent = ''; step = 2; renderPay(); };
+$('#methods').addEventListener('change', e => { if (e.target.name === 'meth') { method = e.target.value; renderPay(); } });
+$('#methods').addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return; e.preventDefault();
+  (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy) : Promise.reject()).then(() => toast(tr('Account number copied', 'የሒሳብ ቁጥሩ ተቀድቷል')), () => toast(b.dataset.copy));
+});
+$('#shot').onchange = async () => {
+  const f = $('#shot').files[0], img = $('#shotPrev');
+  if (!f) { img.hidden = true; img.removeAttribute('src'); return; }
+  const dataUrl = safeDataImg(await thumbOf(f));
+  if (!dataUrl) {
+    img.hidden = true; img.removeAttribute('src');
+    toast(tr('Could not read that image. Try a JPG or PNG photo.', 'ምስሉን ማንበብ አልተቻለም። JPG ወይም PNG ይሞክሩ።'));
+    return;
+  }
+  img.src = dataUrl; img.hidden = false;
+};
+
+let submitting = false;
+$('#submit').onclick = async () => {
+  if (submitting) return;
+  const name = $('#mName').value.trim(), phone = $('#mPhone').value.trim(), txn = $('#txn').value.trim(), e = $('#e3');
+  if (name.length < 2) { e.textContent = tr('Please write your name.', 'እባክዎ ስምዎን ይጻፉ።'); $('#mName').focus(); return; }
+  if (phone.replace(/\D/g, '').length < 9) { e.textContent = tr('Please write a phone number we can reach.', 'የምናገኝዎትን ስልክ ቁጥር ይጻፉ።'); $('#mPhone').focus(); return; }
+  if (method !== 'cash' && txn.length < 4) { e.textContent = tr('Please write the transaction number from your receipt.', 'እባክዎ ከደረሰኝዎ የግብይት ቁጥሩን ይጻፉ።'); $('#txn').focus(); return; }
+  const st = monthStatus();
+  const chosen = [...sel].filter(i => !st[i]);
+  if (!chosen.length) { e.textContent = tr('Choose at least one open month.', 'ቢያንስ አንድ ክፍት ወር ይምረጡ።'); step = 1; renderRing(); renderPay(); return; }
+  e.textContent = '';
+
+  submitting = true;
+  const btn = $('#submit'); btn.disabled = true;
+  try {
+    const f = $('#shot').files[0];
+    const thumb = f ? safeDataImg(await thumbOf(f)) : '';
+    const receiptData = f ? safeDataImg(await fullImageOf(f)) : '';
+    const p = {
+      id: 'p' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      year: YEAR, months: chosen.sort((a, b) => a - b),
+      amount: chosen.length * CONFIG.feePerMonth + extraAmt(), extra: extraAmt(),
+      method, txn, name, phone, thumb, receiptData, status: 'pending', createdAt: new Date().toISOString()
+    };
+    const res = await apiFetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(p)
+    });
+    sel.clear(); $('#extra').value = ''; $('#txn').value = ''; $('#shot').value = ''; $('#shotPrev').hidden = true; $('#shotPrev').removeAttribute('src'); step = 1;
+    await syncFromServer();
+    toast(tr('Sent! Your receipt is now with the admin for verification.', 'ተልኳል! ደረሰኝዎ ለአስተዳዳሪ ማረጋገጫ ቀርቧል።'));
+    $('#history').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    e.textContent = err.message;
+  } finally {
+    submitting = false;
+    btn.disabled = false;
+  }
+};
+$('#ics').onclick = () => {
+  const d = new Date();
+  let y = d.getFullYear(), mNum = d.getMonth() + 1;
+  if (d.getDate() > 25) { mNum += 1; if (mNum > 12) { mNum = 1; y += 1; } }
+  const m = String(mNum).padStart(2, '0');
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kila Society//Payment//EN', 'BEGIN:VEVENT',
+    'UID:kila-monthly@kila-society',
+    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+    'DTSTART:' + y + m + '25T090000', 'RRULE:FREQ=MONTHLY;BYMONTHDAY=25',
+    'SUMMARY:Kila Society monthly payment',
+    'DESCRIPTION:Time to give this month. Open the payment page and fill your circle.',
+    'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Kila Society monthly payment',
+    'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+  download('kila-monthly-reminder.ics', 'text/calendar', ics);
+  toast(tr('Reminder file saved. Open it to add it to your calendar.', 'የማስታወሻ ፋይል ተቀምጧል። ወደ ቀን መቁጠሪያዎ ለመጨመር ይክፈቱት።'));
+};
+
+$('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeOverlay(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlay(); });
+window.addEventListener('storage', e => {
+  if (e.key === MBR_TOK_KEY) { memberToken = e.newValue || ''; syncFromServer(); }
+  if (e.key === 'lang') { lang = e.newValue === 'am' ? 'am' : 'en'; renderAll(); }
+  if (e.key === 'theme' && e.newValue) { theme = e.newValue; renderStatic(); }
+});
+window.addEventListener('focus', () => { if (memberToken) syncFromServer(); });
+setInterval(() => { if (memberToken) syncFromServer(); }, 15000);
+
+// Mobile menu drawer
+const menuBtn = $('#menu-btn'), drawer = $('#mobile-drawer');
+if (menuBtn && drawer) {
+  const setDrawer = (open) => {
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', String(!open));
+    menuBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  menuBtn.onclick = () => setDrawer(!drawer.classList.contains('open'));
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setDrawer(false)));
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 860) setDrawer(false); });
+}
+
+buildRing(); renderAll(); syncFromServer();
+</script>
+<script src="password-toggle.js"></script>
+</body>
+</html>

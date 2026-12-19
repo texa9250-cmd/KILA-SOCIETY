@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join Kila Society | Community Rules & Membership</title>
+<meta name="description" content="Read the Gerbicho Kila Family Mutual Aid Society bylaws, make your first payment, upload your receipt, and become an approved member.">
+<link rel="icon" href="logo.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  @property --wm-x { syntax: "<percentage>"; inherits: false; initial-scale: 25%; }
+  @property --wm-y { syntax: "<percentage>"; inherits: false; initial-scale: 35%; }
+
+  :root {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #e7fbc3; --surface-soft: #f3fde3; --surface-faint: #f9fef1;
+    --ink: #0f131f; --ink-desc: #2e3857; --ink-muted: #6a6c73;
+    --border: rgba(15,19,31,.15);
+    --header-frosted: rgba(255,255,255,.88);
+    --lime-50:#f9fef1; --lime-100:#f3fde3; --lime-200:#e7fbc3; --lime-300:#d6f1a7; --lime-400:#bde37a; --lime-500:#c4ee78;
+    --cream-start:#e7fbc3; --cream-mid:#f3fde3; --cream-end:#d6f1a7;
+    --warn:#d97706; --bad:#c62828; --ok:#1f8a4c;
+    --gutter: clamp(1rem, 3.2vw, 2.5rem);
+    --ease-spring: cubic-bezier(.34,1.56,.64,1);
+    --ease-wipe: cubic-bezier(.16,1,.3,1);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:#101114; --surface:#181d15; --surface-soft:#1d2419; --surface-faint:#151813;
+    --ink:#ffffff; --ink-desc:#cacbce; --ink-muted:#a6a8ad;
+    --border: rgba(255,255,255,.15);
+    --header-frosted: rgba(16,17,20,.88);
+    --cream-start: rgba(214,241,167,.38); --cream-mid: rgba(243,253,227,.22); --cream-end: rgba(189,227,122,.16);
+    --warn:#fbbf24; --bad:#ff8a8a; --ok:#6fdc9a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
+  body {
+    font-family: "DM Sans","Noto Sans Ethiopic",system-ui,sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.58; overflow-x: clip;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: background-color .35s, color .35s;
+  }
+  :lang(am) body, :lang(am) h1, :lang(am) h2, :lang(am) h3 { font-family: "Noto Sans Ethiopic","DM Sans",sans-serif; letter-spacing: 0 !important; }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(1160px, 100%); padding-inline: var(--gutter); margin-inline: auto; }
+
+  /* Header & Drawer */
+  header.site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--header-frosted); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav.top-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1rem; }
+  .brand {
+    display: inline-flex; align-items: center; gap: .6rem; flex-shrink: 0;
+    font-family: "Outfit","Noto Sans Ethiopic",sans-serif; font-weight: 800; font-size: 1.05rem;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  :lang(am) .brand { text-transform: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+  .nav-right { display: flex; align-items: center; gap: 1.15rem; }
+  .nav-links { display: flex; align-items: center; gap: 1.1rem; font-size: .88rem; font-weight: 500; color: var(--ink-desc); }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+  .nav-utils { display: flex; align-items: center; gap: .55rem; }
+  .menu-btn {
+    display: none; width: 40px; height: 40px; border-radius: 99px;
+    border: 1px solid var(--border); background: transparent;
+    align-items: center; justify-content: center; flex-direction: column; gap: 5px;
+  }
+  .menu-btn span { width: 16px; height: 1.5px; background: var(--ink); border-radius: 2px; transition: transform .25s ease; }
+  .menu-btn[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  .mobile-drawer {
+    position: fixed; inset: 64px 0 0 0; z-index: 39; background: var(--bg);
+    padding: 1.75rem var(--gutter) 2.5rem; display: flex; flex-direction: column; justify-content: space-between;
+    opacity: 0; pointer-events: none; transform: translateY(-10px);
+    transition: opacity .25s ease, transform .3s var(--ease-wipe);
+  }
+  .mobile-drawer.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .mobile-drawer-links { display: grid; gap: .4rem; }
+  .mobile-drawer-links a { font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif; font-size: 1.5rem; font-weight: 700; padding: .55rem 0; border-bottom: 1px solid var(--border); }
+
+  #lang {
+    position: fixed; right: clamp(1rem,2.2vw,1.75rem); bottom: calc(clamp(1rem,2.2vw,1.75rem) + env(safe-area-inset-bottom, 0px));
+    z-index: 45; width: 56px; height: 56px; border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--lime-400) 60%, transparent);
+    background: radial-gradient(circle at 32% 28%, var(--lime-50), var(--lime-200) 48%, var(--lime-400));
+    color: #0f131f; font-weight: 700; font-size: .72rem; box-shadow: 0 10px 24px rgba(120,160,50,.28);
+  }
+  .back-button {
+    position: fixed; left: 50%; bottom: calc(clamp(1rem,2.2vw,1.75rem) + env(safe-area-inset-bottom, 0px));
+    z-index: 44; transform: translateX(-50%); border: 1px solid var(--border); border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--ink);
+    padding: .55rem 1rem; font-size: .85rem; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(15,19,31,.12); cursor: pointer; backdrop-filter: blur(10px);
+    transition: transform .25s var(--ease-spring), background-color .25s ease;
+  }
+  .back-button:hover { transform: translate(-50%, -2px); background: var(--surface-soft); }
+
+  /* Hero & Stepper */
+  .hero { padding: clamp(2rem, 5vw, 3.75rem) 0 1.5rem; }
+  .badge { display: inline-block; background: linear-gradient(90deg, var(--lime-200), var(--lime-500)); color: #0f131f; font-weight: 700; font-size: .82rem; padding: .24rem .8rem; margin-bottom: .9rem; }
+  h1 {
+    font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif;
+    font-weight: 800; font-size: clamp(2rem, 4.8vw, 3.4rem); line-height: 1.05;
+    letter-spacing: .02em; text-transform: uppercase; margin-bottom: .8rem;
+  }
+  :lang(am) h1 { text-transform: none; line-height: 1.2; }
+  .lead { color: var(--ink-desc); font-size: clamp(1rem, 1.8vw, 1.2rem); max-width: 58ch; }
+
+  .stepper {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem;
+    margin: 1.75rem 0 1.5rem;
+  }
+  .step-pill {
+    display: flex; align-items: center; gap: .65rem;
+    padding: .85rem 1rem; border-radius: 16px;
+    background: var(--surface-soft); border: 1.5px solid var(--border);
+    font-weight: 700; font-size: .88rem; color: var(--ink-muted);
+    transition: border-color .25s, background-color .25s, color .25s;
+  }
+  .step-pill .num {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--border); color: var(--ink); font-family: "Outfit",sans-serif; font-size: .85rem; flex-shrink: 0;
+  }
+  .step-pill.active { border-color: var(--ink); background: var(--surface); color: var(--ink); }
+  .step-pill.active .num { background: var(--ink); color: var(--bg); }
+  .step-pill.done { border-color: var(--ok); color: var(--ok); }
+  .step-pill.done .num { background: var(--ok); color: #fff; }
+
+  /* Lookup bar */
+  .lookup-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
+    background: var(--surface-faint); border: 1px solid var(--border); border-radius: 16px;
+    padding: .8rem 1rem; margin-bottom: 1.5rem;
+  }
+  :root[data-theme="dark"] .lookup-bar { background: var(--surface); }
+  .lookup-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .lookup-form input {
+    padding: .48rem .85rem; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--bg); min-width: 220px; font-size: .88rem;
+  }
+
+  /* Cards & Forms */
+  .card {
+    background: var(--surface-faint);
+    border: 1px solid color-mix(in srgb, var(--lime-400) 40%, var(--border));
+    border-radius: 24px; padding: clamp(1.2rem, 3.2vw, 2.2rem); margin-bottom: 1.5rem;
+  }
+  :root[data-theme="dark"] .card { background: var(--surface); }
+  h2 { font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif; font-size: clamp(1.35rem, 2.8vw, 1.9rem); font-weight: 800; margin-bottom: .35rem; }
+  .sub { color: var(--ink-muted); margin-bottom: 1.2rem; }
+
+  .highlights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; margin-bottom: 1.4rem; }
+  .hl-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: .9rem 1rem; }
+  .hl-box small { display: block; color: var(--ink-muted); font-size: .75rem; font-weight: 600; }
+  .hl-box b { font-family: "Outfit","Noto Sans Ethiopic",sans-serif; font-size: 1.15rem; display: block; margin-top: .2rem; }
+
+  /* Bylaws reader */
+  .rules-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+  .rules-search {
+    flex: 1; min-width: 220px; padding: .58rem .95rem; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--bg); font-size: .9rem;
+  }
+  .rules-scroll { display: grid; gap: .75rem; max-height: 540px; overflow-y: auto; padding-right: .35rem; }
+  details.rule-part {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: .9rem 1.1rem;
+  }
+  details.rule-part summary {
+    cursor: pointer; font-weight: 800; font-size: 1rem; list-style: none;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  }
+  details.rule-part summary::after { content: "+"; font-family: "JetBrains Mono",monospace; font-size: 1.15rem; color: var(--ink-muted); }
+  details.rule-part[open] summary::after { content: "−"; }
+  .rule-articles { margin-top: .9rem; display: grid; gap: .95rem; border-top: 1px solid var(--border); padding-top: .9rem; }
+  .article-block h4 { font-size: .96rem; font-weight: 800; color: var(--ink); margin-bottom: .4rem; }
+  .article-block ul { list-style: none; display: grid; gap: .4rem; }
+  .article-block li { font-size: .92rem; color: var(--ink-desc); padding-left: .85rem; border-left: 2px solid var(--lime-400); }
+
+  .agree-box {
+    display: flex; align-items: flex-start; gap: .7rem;
+    background: var(--surface); border: 1.5px solid var(--lime-400);
+    border-radius: 16px; padding: 1rem 1.15rem; margin: 1.3rem 0; cursor: pointer; font-weight: 600;
+  }
+  .agree-box input { width: 20px; height: 20px; margin-top: .15rem; accent-color: var(--ink); flex-shrink: 0; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    padding: .78rem 1.45rem; border-radius: 999px; border: 1px solid transparent;
+    background: var(--lime-500); color: #0f131f; font-weight: 700; font-size: .92rem;
+    transition: transform .25s var(--ease-spring), box-shadow .25s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(120,160,50,.28); }
+  .btn.ghost { background: transparent; border-color: var(--border); color: var(--ink); }
+  .btn.ghost:hover:not(:disabled) { background: var(--surface-soft); box-shadow: none; }
+  .btn.small { padding: .42rem .92rem; font-size: .82rem; }
+  .btn:disabled { opacity: .48; cursor: not-allowed; }
+
+  /* Payment step */
+  .pay-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-bottom: 1.15rem; }
+  .pay-opt {
+    border: 1.5px solid var(--border); border-radius: 16px; padding: .85rem 1rem;
+    background: var(--bg); cursor: pointer; transition: border-color .2s, background-color .2s;
+  }
+  .pay-opt.active { border-color: var(--lime-400); background: var(--surface-soft); }
+  .pay-opt strong { display: block; font-size: .95rem; }
+  .pay-opt span { font-family: "Outfit",sans-serif; font-weight: 800; font-size: 1.25rem; display: block; margin: .25rem 0; }
+  .pay-opt small { color: var(--ink-muted); font-size: .78rem; }
+
+  .bank-card {
+    background: var(--surface); border-radius: 18px; padding: 1rem 1.2rem;
+    margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem;
+  }
+  .bank-card code {
+    font-family: "JetBrains Mono",monospace; font-size: 1.05rem; font-weight: 700;
+    background: var(--bg); border: 1px solid var(--border); padding: .28rem .65rem; border-radius: 10px;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+  .field { display: block; margin-bottom: .9rem; }
+  .field > span { display: block; font-weight: 700; font-size: .85rem; margin-bottom: .28rem; color: var(--ink-desc); }
+  .field input[type="text"], .field input[type="tel"], .field input[type="email"], .field input[type="number"], .field select, .field textarea {
+    width: 100%; padding: .7rem .9rem; border-radius: 13px; border: 1px solid var(--border); background: var(--bg);
+  }
+  .field textarea { min-height: 76px; resize: vertical; }
+  .field input[type="file"] { width: 100%; padding: .55rem; border: 1.5px dashed var(--border); border-radius: 13px; background: var(--bg); }
+  .receipt-prev { max-width: 240px; max-height: 180px; border-radius: 14px; border: 1px solid var(--border); object-fit: cover; margin-bottom: .9rem; display: block; }
+  .err { color: var(--bad); font-weight: 600; min-height: 1.3em; margin: .4rem 0; }
+  .nav-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+
+  /* Step 3 Status Views */
+  .status-banner {
+    border-radius: 22px; padding: clamp(1.4rem, 4vw, 2.5rem); text-align: center;
+    border: 1.5px solid var(--border); background: var(--bg);
+  }
+  .status-banner.pending { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 6%, var(--bg)); }
+  .status-banner.approved {
+    border-color: var(--lime-400);
+    background: radial-gradient(circle at 30% 20%, var(--lime-50), var(--surface) 70%);
+    color: #0f131f;
+  }
+  :root[data-theme="dark"] .status-banner.approved {
+    background: radial-gradient(circle at 30% 20%, #243319, #161d12 75%);
+    color: var(--ink);
+  }
+  .status-banner.rejected { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 6%, var(--bg)); }
+  .state-pill {
+    display: inline-block; padding: .28rem .95rem; border-radius: 99px; font-weight: 800; font-size: .82rem;
+    letter-spacing: .06em; text-transform: uppercase; margin-bottom: 1rem;
+  }
+  .pending .state-pill { background: var(--warn); color: #0f131f; }
+  .approved .state-pill { background: var(--ok); color: #fff; }
+  .rejected .state-pill { background: var(--bad); color: #fff; }
+  .status-dl {
+    max-width: 480px; margin: 1.25rem auto; display: grid; grid-template-columns: auto 1fr; gap: .45rem 1.2rem;
+    text-align: left; font-size: .92rem; padding: 1rem 1.2rem; border-radius: 16px;
+    background: color-mix(in srgb, var(--bg) 75%, transparent); border: 1px solid var(--border);
+  }
+  .status-dl dt { color: var(--ink-muted); }
+  .status-dl dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+  .confetti { position: fixed; top: -20px; width: 14px; height: 14px; border-radius: 50%; z-index: 80; pointer-events: none; animation: fall 3.2s ease-in forwards; }
+  @keyframes fall { to { transform: translate3d(var(--dx), 110vh, 0); opacity: .9; } }
+  .toast { position: fixed; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70; background: var(--ink); color: var(--bg); padding: .7rem 1.2rem; border-radius: 99px; font-weight: 600; max-width: 90vw; text-align: center; }
+
+  footer { border-top: 1px solid var(--border); margin-top: 2.5rem; padding: 2rem 0 0; overflow: hidden; }
+  .footer-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; color: var(--ink-muted); font-size: .88rem; }
+  .footer-meta a { text-decoration: underline; text-underline-offset: 3px; }
+  .footer-wordmark-wrap { padding-bottom: 1.15rem; user-select: none; }
+  .footer-wordmark {
+    display: block; width: 100%; text-align: center;
+    font-family: "Outfit","DM Sans","Noto Sans Ethiopic",sans-serif;
+    font-size: clamp(2rem, 7.2vw, 5.5rem); font-weight: 800; line-height: .96; letter-spacing: .02em; text-transform: uppercase;
+    background: radial-gradient(circle at var(--wm-x) var(--wm-y), var(--cream-start) 0%, var(--cream-mid) 45%, var(--cream-end) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: wm-drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes wm-drift { 0% { --wm-x: 18%; --wm-y: 30%; } 50% { --wm-x: 55%; --wm-y: 65%; } 100% { --wm-x: 84%; --wm-y: 32%; } }
+
+  @media (max-width: 920px) {
+    .highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pay-options { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .menu-btn { display: flex; }
+  }
+  @media (max-width: 680px) {
+    .stepper { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+    .highlights { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="wrap top-nav" aria-label="Primary">
+    <a class="brand" href="index.html">
+      <img src="logo.jpg" alt="" width="34" height="34" onerror="this.style.display='none'">
+      <span data-am="ኪላ ማህበር">Kila Society</span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="index.html" data-am="መነሻ">Home</a>
+        <a href="index.html#plans" data-am="እቅዶች">Plans</a>
+        <a href="index.html#events" data-am="ዝግጅቶች">Events</a>
+        <a href="memories.html" data-am="ትዝታዎች">Memories</a>
+        <a href="payment.html" data-am="ክፍያ">Payment</a>
+        <a href="about.html" data-am="ስለ እኛ">About</a>
+      </div>
+      <div class="nav-utils">
+        <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <div class="mobile-drawer-links">
+      <a href="index.html" data-am="መነሻ">Home</a>
+      <a href="index.html#plans" data-am="እቅዶች">Plans</a>
+      <a href="index.html#events" data-am="ዝግጅቶች">Events</a>
+      <a href="memories.html" data-am="ትዝታዎች">Memories</a>
+      <a href="payment.html" data-am="ክፍያ">Payment</a>
+      <a href="about.html" data-am="ስለ እኛ">About</a>
+    </div>
+    <a class="btn" href="index.html" data-am="← ወደ መነሻ">← Back to home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="badge" data-am="የአባልነት ምዝገባ">Join Kila Society</span>
+    <h1 data-am="ማህበራችንን ይቀላቀሉ">Become a Member</h1>
+    <p class="lead" data-am="የገርብቾ ኪላ እና አካባቢ ቤተሰብ መረዳጃ ዕድር መተዳደሪያ ደንብን ያንብቡ፣ የመጀመሪያ ክፍያዎን ይፈጽሙ እና ደረሰኝዎን ይላኩ።">Review the official Gerbicho Kila Family Mutual Aid Society bylaws, make your first contribution, upload your receipt for the administrator, and receive your membership confirmation.</p>
+
+    <div class="stepper" aria-label="Membership steps">
+      <div class="step-pill active" id="pill1"><span class="num">1</span><span data-am="የማህበሩ ደንብ">Community Rules</span></div>
+      <div class="step-pill" id="pill2"><span class="num">2</span><span data-am="የመጀመሪያ ክፍያ እና ደረሰኝ">First Payment & Receipt</span></div>
+      <div class="step-pill" id="pill3"><span class="num">3</span><span data-am="ማረጋገጫ እና አባልነት">Pending → Member</span></div>
+    </div>
+
+    <div class="lookup-bar">
+      <span style="font-size:.88rem;font-weight:600;color:var(--ink-desc)" data-am="ቀደም ብለው አመልክተዋል? በስልክ ቁጥር ወይም በማመልከቻ ቁጥር ሁኔታዎን ይመልከቱ፦">Already submitted your receipt? Check your approval status:</span>
+      <form class="lookup-form" id="lookupForm">
+        <input type="text" id="lookupInput" placeholder="Phone (09...) or KSM-..." required>
+        <button type="submit" class="btn ghost small" data-am="ሁኔታ አረጋግጥ">Check Status</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- STEP 1: COMMUNITY RULES -->
+  <section id="step1" class="card">
+    <h2 data-am="የገርብቾ ኪላ እና አካባቢ ቤተሰብ መረዳጃ ዕድር መተዳደሪያ ደንብ">Official Community Rules & Bylaws</h2>
+    <p class="sub" data-am="እባክዎ ከመመዝገብዎ በፊት የማህበሩን መተዳደሪያ ደንብ በጥንቃቄ ያንብቡ።">Please read the key membership terms and complete bylaws carefully before proceeding to your first payment.</p>
+
+    <div class="highlights">
+      <div class="hl-box">
+        <small data-am="የአዲስ አባል መመዝገቢያ (አንቀጽ 16 / 18)">New Member Registration</small>
+        <b>3,000 ETB</b>
+      </div>
+      <div class="hl-box">
+        <small data-am="ወርሃዊ መዋጮ (ወር በገባ በ3ኛው ቀን)">Monthly Contribution</small>
+        <b>200 ETB / mo</b>
+      </div>
+      <div class="hl-box">
+        <small data-am="የኢትዮጵያ ንግድ ባንክ ሂሳብ ቁጥር">Official CBE Account</small>
+        <b>1000787696418</b>
+      </div>
+      <div class="hl-box">
+        <small data-am="ሙሉ መብት እና አገልግሎት">Waiting Period</small>
+        <b data-am="ከ3 ወር በኋላ">3 Months</b>
+      </div>
+    </div>
+
+    <div class="rules-toolbar">
+      <input type="search" class="rules-search" id="rulesSearch" placeholder="Search rules (e.g. 3000, 200, 1000787696418, አንቀጽ 16)...">
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button type="button" class="btn ghost small" id="expandAllBtn" data-am="ሁሉንም ክፈት">Expand All</button>
+        <button type="button" class="btn ghost small" id="collapseAllBtn" data-am="ሁሉንም ዝጋ">Collapse All</button>
+      </div>
+    </div>
+
+    <div id="rulesContainer" class="rules-scroll" aria-live="polite">
+      <p class="sub">Loading community bylaws...</p>
+    </div>
+
+    <label class="agree-box">
+      <input type="checkbox" id="agreeRules">
+      <span data-am="የገርብቾ ኪላ እና አካባቢ ቤተሰብ መረዳጃ ዕድርን መተዳደሪያ ደንብ (ከአንቀጽ 1 እስከ 31) አንብቤ ተስማምቻለሁ፤ ደንቡንም ለማክበር ቃል እገባለሁ።">I have read and agree to abide by the Gerbicho Kila & Surrounding Family Mutual Aid Society Bylaws (Articles 1–31), including the registration and monthly contribution duties.</span>
+    </label>
+    <p class="err" id="err1" role="alert"></p>
+    <div class="nav-row">
+      <a class="btn ghost" href="index.html" data-am="← ወደ መነሻ">← Back to home</a>
+      <button type="button" class="btn" id="toStep2" data-am="ተስማምቻለሁ · ወደ ክፍያ ቀጥል →">I Agree · Continue to First Payment →</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: FIRST PAYMENT & UPLOAD RECEIPT -->
+  <section id="step2" class="card" hidden>
+    <h2 data-am="የመጀመሪያ ክፍያ እና የደረሰኝ መላኪያ">First Payment & Upload Receipt</h2>
+    <p class="sub" id="adminEmailHint" data-am="ክፍያዎን በባንክ ከላኩ በኋላ ደረሰኙን እዚህ ይጫኑ፤ በቀጥታ ወደ አስተዳዳሪው ኢሜይል እና መዝገብ ይላካል።">Send your first payment to the official account below and upload your receipt image so the administrator can verify and activate your membership.</p>
+
+    <div class="pay-options" id="payOptions">
+      <button type="button" class="pay-opt active" data-amt="3200">
+        <strong data-am="ሙሉ መመዝገቢያ + 1ኛ ወር">Full Registration + 1st Month</strong>
+        <span>3,200 ETB</span>
+        <small data-am="3,000 መመዝገቢያ + 200 ወርሃዊ">3,000 reg + 200 monthly</small>
+      </button>
+      <button type="button" class="pay-opt" data-amt="3000">
+        <strong data-am="ሙሉ መመዝገቢያ ብቻ">Full Registration Fee</strong>
+        <span>3,000 ETB</span>
+        <small data-am="በአንቀጽ 18 መሰረት መመዝገቢያ">Registration per Article 18</small>
+      </button>
+      <button type="button" class="pay-opt" data-amt="1200">
+        <strong data-am="የመጀመሪያ ክፍያ (በከፊል)">First Installment + Dues</strong>
+        <span>Custom (≥ 200 ETB)</span>
+        <small data-am="ቀሪውን በ3 ወር ውስጥ ማጠናቀቅ ይቻላል">Complete within 3 months</small>
+      </button>
+    </div>
+
+    <div class="bank-card">
+      <div>
+        <strong data-am="የኢትዮጵያ ንግድ ባንክ (CBE) — የገርብቾ ኪላ ቤተሰብ መረዳጃ ዕድር">Commercial Bank of Ethiopia (CBE) — Kila Society</strong>
+        <div style="margin-top:.35rem;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap">
+          <code>1000787696418</code>
+          <button type="button" class="btn ghost small" id="copyCbeBtn" data-am="ቁጥሩን ቅዳ">Copy Account</button>
+        </div>
+      </div>
+      <div style="font-size:.82rem;color:var(--ink-desc);max-width:34ch" data-am="ደረሰኙ በቀጥታ ወደ ማህበሩ ኢሜይል እና የአስተዳዳሪ ገጽ ይላካል።">
+        Receipt is sent to our community admin inbox for verification.
+      </div>
+    </div>
+
+    <form id="joinForm">
+      <div class="row2">
+        <label class="field"><span data-am="ሙሉ ስም *">Full Name *</span><input type="text" id="jName" required maxlength="80" autocomplete="name"></label>
+        <label class="field"><span data-am="ስልክ ቁጥር *">Phone Number *</span><input type="tel" id="jPhone" required maxlength="25" autocomplete="tel" placeholder="09XX XXX XXX"></label>
+      </div>
+      <div class="row2">
+        <label class="field"><span data-am="ኢሜይል (ለማረጋገጫ መልዕክት)">Your Email (for approval alert)</span><input type="email" id="jEmail" maxlength="100" autocomplete="email"></label>
+        <label class="field"><span data-am="መኖሪያ አድራሻ / ከተማ">City / Address</span><input type="text" id="jAddress" maxlength="120" placeholder="e.g. Hawassa / Wondo"></label>
+      </div>
+      <label class="field">
+        <span data-am="በደንቡ መሰረት የሚመዘገቡ የቤተሰብ አባላት (አማራጭ)">Family Members Summary (optional, per Article 23)</span>
+        <textarea id="jFamily" maxlength="400" placeholder="Spouse, parents, children names..."></textarea>
+      </label>
+      <div class="row2">
+        <label class="field"><span data-am="የሚከፍሉት መጠን (ብር) *">First Payment Amount (ETB) *</span><input type="number" id="jAmount" min="200" step="50" value="3200" required></label>
+        <label class="field">
+          <span data-am="የክፍያ መንገድ *">Payment Method *</span>
+          <select id="jMethod">
+            <option value="cbe">CBE Transfer (1000787696418)</option>
+            <option value="telebirr">Telebirr</option>
+            <option value="cash">Cash to Treasurer</option>
+          </select>
+        </label>
+      </div>
+      <label class="field"><span data-am="የግብይት መለያ (Transaction ID) *">Transaction ID / Receipt Reference *</span><input type="text" id="jTxn" maxlength="60" required placeholder="e.g. FT26350..."></label>
+      <label class="field">
+        <span data-am="የክፍያ ደረሰኝ ፎቶ ይጫኑ *">Upload Payment Receipt Image (JPG, PNG, WEBP) *</span>
+        <input type="file" id="jReceiptFile" accept="image/*" required>
+      </label>
+      <img id="jReceiptPrev" class="receipt-prev" alt="Receipt preview" hidden>
+      <p class="err" id="err2" role="alert"></p>
+      <div class="nav-row">
+        <button type="button" class="btn ghost" id="backToStep1" data-am="← ወደ ደንቡ ተመለስ">← Back to Rules</button>
+        <button type="submit" class="btn" id="submitJoinBtn" data-am="ደረሰኙን ላክ እና አመልክት →">Send Receipt & Submit Application →</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- STEP 3: PENDING -> APPROVED -->
+  <section id="step3" class="card" hidden>
+    <div id="statusBox" class="status-banner pending">
+      <span class="state-pill" id="statusPill">Pending Review</span>
+      <h2 id="statusHeadline">Waiting for Admin Approval</h2>
+      <p id="statusDesc" style="max-width:52ch;margin:.5rem auto 0;font-size:1.02rem"></p>
+
+      <dl class="status-dl" id="statusDetails"></dl>
+
+      <div id="statusReceiptWrap" style="margin:1rem auto;max-width:220px" hidden>
+        <img id="statusReceiptImg" style="width:100%;border-radius:14px;border:1px solid var(--border)" alt="Submitted receipt">
+      </div>
+
+      <div id="statusActions" style="display:flex;flex-wrap:wrap;gap:.65rem;justify-content:center;margin-top:1.25rem"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-meta">
+      <span>© <span data-am="ኪላ ማህበር">Kila Society</span> • 2026</span>
+      <a href="index.html" data-am="← ወደ መነሻ ገጽ">← Back to website</a>
+    </div>
+  </div>
+  <div class="footer-wordmark-wrap" aria-hidden="true">
+    <span class="footer-wordmark" data-am="ኪላ ማህበር">Kila Society</span>
+  </div>
+</footer>
+
+<button type="button" id="lang">አማርኛ</button>
+<button type="button" class="back-button" id="back-btn">← Back</button>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+let lang = lsGet("lang") === "am" ? "am" : "en";
+let theme = lsGet("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+let bylawsData = [];
+let receiptFullData = "";
+let receiptThumbData = "";
+let currentApp = null;
+let pollTimer = null;
+let celebratedJoin = false;
+let communityEmail = "";
+
+try {
+  const savedApp = lsGet("kila_join_app");
+  if (savedApp) currentApp = JSON.parse(savedApp);
+} catch {}
+
+const tr = (en, am) => lang === "am" ? am : en;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const langNodes = [...document.querySelectorAll("[data-am]")];
+langNodes.forEach(el => el.dataset.en = el.textContent);
+
+function applyPrefs() {
+  const am = lang === "am";
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.theme = theme;
+  langNodes.forEach(el => el.textContent = am ? el.dataset.am : el.dataset.en);
+  $("#lang").textContent = am ? "EN" : "አማርኛ";
+  $("#back-btn").textContent = am ? "← ተመለስ" : "← Back";
+  $("#back-btn").setAttribute("aria-label", am ? "ወደ ቀደመው ገጽ ተመለስ" : "Go back one page");
+  document.title = am ? "አባል ይሁኑ | ኪላ ማህበር" : "Join Kila Society | Community Rules & Membership";
+  renderStatusView();
+}
+$("#lang").onclick = () => { lang = lang === "am" ? "en" : "am"; lsSet("lang", lang); applyPrefs(); };
+$("#back-btn").onclick = () => window.history.back();
+applyPrefs();
+
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { el.hidden = true; }, 3400);
+}
+
+function setStep(step) {
+  $("#step1").hidden = step !== 1;
+  $("#step2").hidden = step !== 2;
+  $("#step3").hidden = step !== 3;
+  [1, 2, 3].forEach(n => {
+    const p = $("#pill" + n);
+    p.classList.toggle("active", n === step);
+    p.classList.toggle("done", n < step || (step === 3 && currentApp && currentApp.joinStatus === "approved"));
+  });
+  if (step === 3) startPolling();
+  else stopPolling();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* Bylaws Loading & Rendering */
+function renderBylaws(filter = "") {
+  const box = $("#rulesContainer");
+  const q = filter.trim().toLowerCase();
+  if (!bylawsData.length) {
+    box.innerHTML = `<p class="sub">${tr("Could not load full bylaws text.", "ሙሉውን ደንብ መጫን አልተቻለም።")}</p>`;
+    return;
+  }
+  const html = bylawsData.map((part, idx) => {
+    const matchedArticles = (part.articles || []).filter(art => {
+      if (!q) return true;
+      const hay = (part.titleAm + " " + (part.titleEn || "") + " " + art.titleAm + " " + (art.titleEn || "") + " " + art.clauses.join(" ")).toLowerCase();
+      return hay.includes(q);
+    });
+    if (!matchedArticles.length) return "";
+    const heading = lang === "am" ? part.titleAm : (part.titleEn ? `${part.titleEn} · ${part.titleAm}` : part.titleAm);
+    return `<details class="rule-part" ${(idx < 2 || q) ? "open" : ""}>
+      <summary>${esc(heading)}</summary>
+      <div class="rule-articles">
+        ${matchedArticles.map(art => `
+          <div class="article-block">
+            <h4>${esc(art.titleAm)}${art.titleEn && lang !== "am" ? " — " + esc(art.titleEn) : ""}</h4>
+            <ul>${art.clauses.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+          </div>
+        `).join("")}
+      </div>
+    </details>`;
+  }).filter(Boolean).join("");
+  box.innerHTML = html || `<p class="sub">${tr("No matching articles found.", "ተዛማጅ አንቀጽ አልተገኘም።")}</p>`;
+}
+
+$("#rulesSearch").oninput = (e) => renderBylaws(e.target.value);
+$("#expandAllBtn").onclick = () => document.querySelectorAll("#rulesContainer details").forEach(d => d.open = true);
+$("#collapseAllBtn").onclick = () => document.querySelectorAll("#rulesContainer details").forEach(d => d.open = false);
+
+$("#toStep2").onclick = () => {
+  if (!$("#agreeRules").checked) {
+    $("#err1").textContent = tr("Please check the agreement box to confirm you read and accept the community rules.", "እባክዎ የማህበሩን ደንብ አንብበው መስማማትዎን ያረጋግጡ።");
+    return;
+  }
+  $("#err1").textContent = "";
+  setStep(2);
+};
+$("#backToStep1").onclick = () => setStep(1);
+
+/* Step 2 Payment Options & Receipt Image */
+document.querySelectorAll("#payOptions .pay-opt").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#payOptions .pay-opt").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("#jAmount").value = btn.dataset.amt;
+    if (btn.dataset.amt === "1200") $("#jAmount").focus();
+  };
+});
+
+$("#copyCbeBtn").onclick = () => {
+  const acct = "1000787696418";
+  (navigator.clipboard ? navigator.clipboard.writeText(acct) : Promise.reject())
+    .then(() => toast(tr("CBE Account copied: 1000787696418", "የባንክ ቁጥር ተቀድቷል፡ 1000787696418")), () => toast(acct));
+};
+
+$("#jMethod").onchange = () => {
+  const isCash = $("#jMethod").value === "cash";
+  $("#jTxn").required = !isCash;
+  if (isCash && !$("#jTxn").value) $("#jTxn").placeholder = tr("Optional note for cash payment", "ለጥሬ ገንዘብ አማራጭ ማስታወሻ");
+  else $("#jTxn").placeholder = "e.g. FT26350...";
+};
+
+function processReceiptImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read receipt image"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        const makeScaled = (maxSide, quality) => {
+          const s = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * s);
+          c.height = Math.round(img.height * s);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          return c.toDataURL("image/jpeg", quality);
+        };
+        resolve({ full: makeScaled(1400, 0.86), thumb: makeScaled(260, 0.6) });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+$("#jReceiptFile").onchange = async () => {
+  const f = $("#jReceiptFile").files[0];
+  const prev = $("#jReceiptPrev");
+  if (!f) { receiptFullData = ""; receiptThumbData = ""; prev.hidden = true; return; }
+  try {
+    const out = await processReceiptImage(f);
+    receiptFullData = out.full;
+    receiptThumbData = out.thumb;
+    prev.src = receiptFullData;
+    prev.hidden = false;
+    $("#err2").textContent = "";
+  } catch (err) {
+    receiptFullData = ""; receiptThumbData = ""; prev.hidden = true;
+    $("#err2").textContent = err.message;
+  }
+};
+
+function ethYearNow() {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+  const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  const j = day + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  const r = (j - 1723856) % 1461, n = (r % 365) + 365 * Math.floor(r / 1460);
+  return {
+    year: 4 * Math.floor((j - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460),
+    month: Math.min(Math.floor(n / 30), 11)
+  };
+}
+
+$("#joinForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#err2").textContent = "";
+  if (location.protocol === "file:") {
+    $("#err2").textContent = tr("Please open http://localhost:3000/join.html to submit your application.", "እባክዎ ማመልከቻዎን ለመላክ http://localhost:3000/join.html ይክፈቱ።");
+    return;
+  }
+  if (!receiptFullData) {
+    $("#err2").textContent = tr("Please upload a photo or screenshot of your payment receipt.", "እባክዎ የክፍያ ደረሰኝዎን ምስል ይጫኑ።");
+    return;
+  }
+  const btn = $("#submitJoinBtn");
+  btn.disabled = true;
+  try {
+    const eth = ethYearNow();
+    const res = await fetch("/api/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: $("#jName").value.trim(),
+        phone: $("#jPhone").value.trim(),
+        email: $("#jEmail").value.trim(),
+        address: $("#jAddress").value.trim(),
+        familySummary: $("#jFamily").value.trim(),
+        amount: Number($("#jAmount").value),
+        method: $("#jMethod").value,
+        txn: $("#jTxn").value.trim(),
+        agreedToRules: $("#agreeRules").checked,
+        receiptData: receiptFullData,
+        thumbData: receiptThumbData,
+        year: eth.year,
+        month: eth.month
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Could not submit application");
+    currentApp = {
+      applicationId: data.applicationId,
+      name: data.member.name,
+      phone: data.member.phone,
+      joinStatus: data.member.joinStatus,
+      verified: data.member.verified,
+      firstPaymentAmount: data.member.firstPaymentAmount,
+      receiptImage: data.member.receiptImage,
+      gmailStatus: data.gmailStatus,
+      joinedAt: data.member.joinedAt
+    };
+    lsSet("kila_join_app", JSON.stringify(currentApp));
+    renderStatusView();
+    setStep(3);
+    toast(tr("Receipt sent! Status is now Pending approval.", "ደረሰኙ ተልኳል! ማረጋገጫ በመጠበቅ ላይ ነው።"));
+  } catch (err) {
+    $("#err2").textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+/* Step 3 Status & Confetti */
+function launchConfetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#c4ee78", "#d6f1a7", "#bde37a", "#f9fef1", "#1f8a4c"];
+  for (let k = 0; k < 44; k++) {
+    const c = document.createElement("span");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[k % colors.length];
+    c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+    c.style.animationDelay = (Math.random() * 0.7) + "s";
+    document.body.append(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+
+function renderStatusView() {
+  if (!currentApp) return;
+  const box = $("#statusBox");
+  const st = currentApp.verified ? "approved" : (currentApp.joinStatus || "pending");
+  box.className = "status-banner " + st;
+
+  if (st === "approved") {
+    $("#statusPill").textContent = tr("Approved · Official Member", "ጸድቋል · ሙሉ አባል");
+    $("#statusHeadline").textContent = tr("🎉 You are now our member!", "🎉 አሁን የማህበራችን አባል ሆነዋል!");
+    $("#statusDesc").textContent = tr(
+      "Welcome to Gerbicho Kila Family Mutual Aid Society! Your rules agreement and first payment receipt have been approved by the administrator.",
+      "ወደ ገርብቾ ኪላ ቤተሰብ መረዳጃ ዕድር እንኳን በደህና መጡ! የመተዳደሪያ ደንብ ስምምነትዎ እና የመጀመሪያ ክፍያ ደረሰኝዎ በአስተዳዳሪው ጸድቋል።"
+    );
+    if (!celebratedJoin) { celebratedJoin = true; launchConfetti(); }
+  } else if (st === "rejected") {
+    $("#statusPill").textContent = tr("Not Accepted", "ተቀባይነት አላገኘም");
+    $("#statusHeadline").textContent = tr("Please Check Your Receipt", "እባክዎ ደረሰኝዎን ያረጋግጡ");
+    $("#statusDesc").textContent = currentApp.note || tr("The administrator could not verify your payment receipt. Please re-check and submit again.", "አስተዳዳሪው ደረሰኙን ማረጋገጥ አልቻለም። እባክዎ አስተካክለው እንደገና ይላኩ።");
+  } else {
+    $("#statusPill").textContent = tr("Pending Approval", "በማረጋገጫ ላይ");
+    $("#statusHeadline").textContent = tr("Receipt Sent — Waiting for Admin Verification", "ደረሰኙ ተልኳል — የአስተዳዳሪ ማረጋገጫ በመጠበቅ ላይ");
+    $("#statusDesc").textContent = tr(
+      "Your receipt has been submitted to the community administrator" + (communityEmail ? ` (${communityEmail})` : "") + ". As soon as it is verified, this page will show: You are now our member!",
+      "ደረሰኝዎ ወደ ማህበሩ አስተዳዳሪ ተልኳል። አስተዳዳሪው እንዳረጋገጠው ወዲያውኑ «አሁን የማህበራችን አባል ሆነዋል!» የሚል መልዕክት እዚህ ይታያል።"
+    );
+  }
+
+  const rows = [
+    [tr("Application ID", "የማመልከቻ ቁጥር"), currentApp.applicationId || "-"],
+    ...(currentApp.memberNo ? [[tr("Member Number", "የአባልነት ቁጥር"), currentApp.memberNo]] : []),
+    [tr("Full Name", "ሙሉ ስም"), currentApp.name || "-"],
+    [tr("Phone", "ስልክ"), currentApp.phone || "-"],
+    [tr("First Payment", "የመጀመሪያ ክፍያ"), currentApp.firstPaymentAmount ? Number(currentApp.firstPaymentAmount).toLocaleString() + " ETB" : "-"],
+    [tr("Status", "ሁኔታ"), st === "approved" ? tr("Approved Member", "የጸደቀ አባል") : st === "rejected" ? tr("Needs Resubmission", "እንደገና መላክ አለበት") : tr("Pending Admin Review", "በማረጋገጫ ላይ")]
+  ];
+  $("#statusDetails").innerHTML = rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("");
+
+  if (currentApp.receiptImage) {
+    $("#statusReceiptImg").src = currentApp.receiptImage;
+    $("#statusReceiptWrap").hidden = false;
+  } else {
+    $("#statusReceiptWrap").hidden = true;
+  }
+
+  const acts = $("#statusActions");
+  if (st === "approved") {
+    acts.innerHTML = `
+      <a class="btn" href="payment.html">${tr("Open Monthly Payment →", "ወርሃዊ ክፍያ ይክፈቱ →")}</a>
+      <a class="btn ghost" href="memories.html">${tr("View Memories", "ትዝታዎችን ይመልከቱ")}</a>
+      <a class="btn ghost" href="index.html">${tr("Home", "መነሻ")}</a>
+    `;
+  } else if (st === "rejected") {
+    acts.innerHTML = `<button type="button" class="btn" id="resubmitBtn">${tr("Upload Receipt Again →", "ደረሰኙን እንደገና ጫን →")}</button>`;
+    $("#resubmitBtn").onclick = () => setStep(2);
+  } else {
+    acts.innerHTML = `
+      <button type="button" class="btn" id="checkNowBtn">${tr("Refresh Approval Status", "ሁኔታውን አሁን አረጋግጥ")}</button>
+      <button type="button" class="btn ghost" id="newAppBtn">${tr("Edit / New Application", "ማመልከቻ አስተካክል")}</button>
+    `;
+    $("#checkNowBtn").onclick = () => refreshStatus(true);
+    $("#newAppBtn").onclick = () => setStep(2);
+  }
+}
+
+async function refreshStatus(manual = false) {
+  if (!currentApp || (!currentApp.applicationId && !currentApp.phone)) return;
+  try {
+    const q = currentApp.applicationId
+      ? "id=" + encodeURIComponent(currentApp.applicationId)
+      : "phone=" + encodeURIComponent(currentApp.phone);
+    const res = await fetch("/api/join/status?" + q, { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.found) {
+      currentApp = Object.assign({}, currentApp, data);
+      lsSet("kila_join_app", JSON.stringify(currentApp));
+      renderStatusView();
+      if (currentApp.verified || currentApp.joinStatus === "approved") {
+        $("#pill3").classList.add("done");
+        stopPolling();
+        if (manual) toast(tr("You are now our member!", "አሁን የማህበራችን አባል ሆነዋል!"));
+      } else if (manual) {
+        toast(tr("Still pending admin review.", "ገና በአስተዳዳሪ ማረጋገጫ ላይ ነው።"));
+      }
+    }
+  } catch {}
+}
+
+function startPolling() {
+  stopPolling();
+  if (currentApp && (currentApp.verified || currentApp.joinStatus === "approved")) return;
+  pollTimer = setInterval(() => refreshStatus(false), 8000);
+}
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+$("#lookupForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const val = $("#lookupInput").value.trim();
+  if (!val) return;
+  const isId = /^ksm-/i.test(val);
+  try {
+    const res = await fetch("/api/join/status?" + (isId ? "id=" : "phone=") + encodeURIComponent(val), { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.found) {
+      toast(tr("No application found for that ID or phone.", "በዚህ ቁጥር የተመዘገበ ማመልከቻ አልተገኘም።"));
+      return;
+    }
+    currentApp = data;
+    lsSet("kila_join_app", JSON.stringify(currentApp));
+    celebratedJoin = false;
+    renderStatusView();
+    setStep(3);
+  } catch {
+    toast(tr("Could not check status right now.", "አሁን ሁኔታውን ማረጋገጥ አልተቻለም።"));
+  }
+};
+
+/* Mobile drawer */
+const menuBtn = $("#menu-btn"), drawer = $("#mobile-drawer");
+if (menuBtn && drawer) {
+  const setDrawer = (open) => {
+    drawer.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", String(!open));
+    menuBtn.setAttribute("aria-expanded", String(open));
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+  menuBtn.onclick = () => setDrawer(!drawer.classList.contains("open"));
+  drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setDrawer(false)));
+  window.addEventListener("keydown", e => { if (e.key === "Escape") setDrawer(false); });
+  window.addEventListener("resize", () => { if (window.innerWidth > 920) setDrawer(false); });
+}
+
+/* Boot */
+(async function init() {
+  try {
+    const r = await fetch("data/bylaws.json", { cache: "no-store" });
+    if (r.ok) bylawsData = await r.json();
+  } catch {}
+  renderBylaws();
+
+  try {
+    const s = await fetch("/api/site", { cache: "no-store" });
+    if (s.ok) {
+      const d = await s.json();
+      if (d && d.contact && d.contact.email) {
+        communityEmail = d.contact.email;
+        $("#adminEmailHint").textContent = tr(
+          `Send your first payment to CBE 1000787696418 and upload your receipt image below. It is delivered to our community admin (${communityEmail}) for verification.`,
+          `የመጀመሪያ ክፍያዎን ወደ ኢትዮጵያ ንግድ ባንክ 1000787696418 ከላኩ በኋላ ደረሰኙን እዚህ ይጫኑ፤ ለማረጋገጫ ወደ ማህበሩ አስተዳዳሪ (${communityEmail}) ይላካል።`
+        );
+      }
+    }
+  } catch {}
+
+  if (currentApp && (currentApp.applicationId || currentApp.phone)) {
+    await refreshStatus(false);
+    renderStatusView();
+    setStep(3);
+  }
+})();
+</script>
+</body>
+</html>
